@@ -38,6 +38,18 @@ const messen = ziel => {
     css: document.querySelectorAll('style[data-labor]').length };
 };
 
+// Seite laden, bei Netzwerkfehlern bis zu dreimal (GitHub-Rechner erreichen hochparterre.ch nicht immer beim ersten Mal)
+async function laden(page, url) {
+  for (let i = 1; ; i++) {
+    try { return await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); }
+    catch (e) {
+      if (i >= 3 || !/net::ERR_|Timeout/.test(e.message)) throw e;
+      console.log(`  ${url}: ${e.message.split('\n')[0]}, neuer Versuch in ${i * 5} s`);
+      await new Promise(r => setTimeout(r, i * 5000));
+    }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   for (const teil of INDEX.teile.filter(t => !nur || t.key === nur)) {
@@ -50,7 +62,7 @@ const messen = ziel => {
       const laborFehler = [];
       page.on('console', m => { if (m.type() === 'error' && m.text().includes('Layout-Labor')) laborFehler.push(m.text()); });
       page.on('dialog', d => { laborFehler.push('Meldung: ' + d.message()); d.dismiss(); });
-      await page.goto(teil.seite, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await laden(page, teil.seite);
       await page.waitForTimeout(3000);
       await page.evaluate(() => document.querySelectorAll('[class*=klaro],.klaro').forEach(e => e.remove()));
       const vorher = zielSel ? await page.evaluate(messen, zielSel) : null;
