@@ -3,6 +3,8 @@ name: Prüfen
 # Bei jedem Pull Request und jedem Push auf main:
 # 1. Regeln (Pflichtfelder, verbotene Befehle, besprochene Varianten unverändert) und ob labor.js/index.json aktuell sind
 # 2. Rauchtest auf der echten Seite von hochparterre.ch mit jeder Variante
+# Nur auf main und nur nach grüner Prüfung:
+# 3. Vorschaubilder, verschlüsseln, in das öffentliche Repository hochparterre/hp-labor (GitHub Pages) schieben
 on:
   pull_request:
   push:
@@ -11,14 +13,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pruefen-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   pruefen:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: pruefen-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,3 +39,63 @@ jobs:
 
       - name: Rauchtest auf hochparterre.ch
         run: node tools/rauchtest.js
+
+  ausliefern:
+    needs: pruefen
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ausliefern
+      cancel-in-progress: false
+    env:
+      LABOR_PASSWORT: ${{ secrets.LABOR_PASSWORT }}
+      HAT_SCHLUESSEL: ${{ secrets.AUSLIEFERUNG_SSH_KEY != '' }}
+    steps:
+      - name: Geheimnisse vorhanden?
+        id: bereit
+        run: |
+          if [ -z "$LABOR_PASSWORT" ] || [ "$HAT_SCHLUESSEL" != "true" ]; then
+            echo "::warning::LABOR_PASSWORT oder AUSLIEFERUNG_SSH_KEY fehlt: keine Auslieferung."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.bereit.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.bereit.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - name: Playwright
+        if: steps.bereit.outputs.ok == 'true'
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Vorschaubilder
+        if: steps.bereit.outputs.ok == 'true'
+        run: node tools/bilder.js "$RUNNER_TEMP/bilder"
+
+      - name: Auslieferung holen
+        if: steps.bereit.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: hochparterre/hp-labor
+          ssh-key: ${{ secrets.AUSLIEFERUNG_SSH_KEY }}
+          path: auslieferung-ziel
+
+      - name: Verschlüsseln und schieben
+        if: steps.bereit.outputs.ok == 'true'
+        run: |
+          node tools/auslieferung.js auslieferung-ziel --bilder "$RUNNER_TEMP/bilder"
+          cd auslieferung-ziel
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git commit -q -m "Fassung $(node -p "require('../index.json').fassung") (${GITHUB_SHA::7})"
+          git push -q

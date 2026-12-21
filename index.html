@@ -3,117 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Layout-Labor für hochparterre.ch</title>
-<meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#555,#aaa);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#f3f3f3,#1d1d1d);--acc:light-dark(#d4001a,#ff4d5e)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 16px}
-h2{font-size:24px;line-height:1.15;margin:0 0 8px}
-h3{font-size:18px;margin:36px 0 8px}
-p.lead{font-size:18px;max-width:62ch;margin:0 0 32px}
-.card{border:2px solid var(--line);padding:24px;box-shadow:12px 12px 0 var(--line);max-width:640px;margin-bottom:24px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
-a.bm{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;cursor:grab;border:2px solid var(--acc)}
-a.bm::before{content:"⠿";margin-right:10px;opacity:.8}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{background:var(--soft)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-textarea{width:100%;font:12px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--mute);background:var(--soft);color:var(--ink);resize:vertical}
-table{border-collapse:collapse;max-width:760px;width:100%}
-td{border-top:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
-td:first-child{width:12em;font-weight:600}
-h4{font-size:17px;margin:24px 0 4px}.teilinfo{margin:0 0 8px;color:var(--mute);font-size:14px}.st{color:var(--mute);font-size:13px}
-@media(max-width:600px){td{display:block;padding:4px 0;border:0}tr{display:block;border-top:1px solid var(--line);padding:8px 0}}
-ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
-.note{border-left:4px solid var(--acc);padding:4px 0 4px 16px;max-width:70ch}
-.small{color:var(--mute);font-size:14px}
-code{overflow-wrap:anywhere}
-</style>
+<meta name="robots" content="noindex,nofollow">
+<title>Layout-Labor: umgezogen</title>
+<style>body{font:18px/1.55 system-ui,sans-serif;max-width:40em;margin:15vh auto;padding:0 20px}</style>
 </head>
 <body>
-<main>
-<h1>Layout-Labor für hochparterre.ch</h1>
-<p class="lead">Ein Lesezeichen öffnet auf der Startseite von hochparterre.ch ein Bedienfeld, in dem sich Raster-Varianten live vergleichen lassen. Alles passiert nur im eigenen Browser, die Website selbst ändert sich nicht. Neue Varianten erscheinen automatisch, ohne das Lesezeichen neu einzurichten.</p>
-
-<section class="card">
-  <h2>Layout-Labor</h2>
-  <p>In die Lesezeichenleiste ziehen. Klick auf hochparterre.ch öffnet das Labor, ein zweiter Klick oder × schliesst es.</p>
-  <div class="row">
-    <a class="bm" id="bm" href="#" title="In die Lesezeichenleiste ziehen">Layout-Labor</a>
-    <button type="button" id="copy">Lesezeichen-Code kopieren</button>
-  </div>
-  <textarea id="code" readonly rows="3"></textarea>
-</section>
-
-<h3>Teile und Varianten <span class="small" id="ver"></span></h3>
-<div id="list"><p>Liste wird geladen.</p></div>
-
-<h3>Einrichten</h3>
-<ol>
-<li>Lesezeichenleiste einblenden: <code>Ctrl/Cmd + Shift + B</code> (Chrome, Edge, Firefox) oder in Safari über «Darstellung».</li>
-<li>Den roten Knopf <b>Layout-Labor</b> in die Leiste ziehen. Klappt das nicht: «Lesezeichen-Code kopieren», ein neues Lesezeichen anlegen und den Code als URL einfügen.</li>
-<li><a href="https://www.hochparterre.ch">hochparterre.ch</a> öffnen, ein paar Sekunden warten, dann auf das Lesezeichen klicken.</li>
-<li>Umschalten per Klick oder mit den Tasten 1 bis 9. «Link für DX kopieren» gibt den Testlink der gezeigten Variante.</li>
-</ol>
-
-<h3>Worauf beim Prüfen achten</h3>
-<ol>
-<li>Welche Variante wirkt am meisten nach Hochparterre? Mit den Zifferntasten direkt gegen das Original vergleichen.</li>
-<li>Findet man die neuesten Artikel noch schnell? Masonry-Varianten verändern die Reihenfolge leicht.</li>
-<li>Stimmen die Anzeigen (Wideboard, Halfpage, Rectangle) in Grösse und Position?</li>
-<li>Breiten testen: Fenster schmaler ziehen, das Layout rechnet sich neu.</li>
-</ol>
-
-<p class="note">Das Lesezeichen läuft nur auf hochparterre.ch und lädt bei jedem Klick die aktuelle Fassung von <code>labor.js</code> aus dem GitHub-Repository <a href="https://github.com/hochparterre/hp-layout-labor">hochparterre/hp-layout-labor</a>. Der Code verändert nur die Darstellung der Seite, sendet nichts und speichert nichts.</p>
-<p class="small">Neue Teile und Varianten legen Agenten im Repository an (Anleitung in CLAUDE.md). Das Verzeichnis für DX: <a href="index.json">index.json</a>.</p>
-</main>
-
-<script>
-{
-  // Lade-Lesezeichen: läuft nur auf hochparterre.ch und holt labor.js frisch von GitHub Pages
-  const loader = "(()=>{if(!/(^|\\.)hochparterre\\.ch$/.test(location.hostname)||/^dx\\./.test(location.hostname))" +
-    "return alert('Das Layout-Labor läuft nur auf hochparterre.ch.');" +
-    "if(window['hp-labor'])return window['hp-labor'].destroy();" +
-    "const s=document.createElement('script');s.src='https://hochparterre.github.io/hp-layout-labor/labor.js?t='+Date.now();" +
-    "s.onerror=()=>{s.remove();alert('Layout-Labor konnte nicht geladen werden.')};" +
-    "document.head.appendChild(s)})()";
-  const href = 'javascript:' + encodeURIComponent(loader);
-  const bm = document.getElementById('bm');
-  const code = document.getElementById('code');
-  bm.href = href;
-  bm.addEventListener('click', e => { e.preventDefault(); alert('Bitte in die Lesezeichenleiste ziehen, nicht anklicken.'); });
-  code.value = href;
-
-  document.getElementById('copy').addEventListener('click', async e => {
-    const b = e.currentTarget, old = b.textContent;
-    try { await navigator.clipboard.writeText(href); b.textContent = 'Kopiert'; }
-    catch { code.focus(); code.select(); b.textContent = 'Markiert: Ctrl/Cmd + C'; }
-    setTimeout(() => b.textContent = old, 2500);
-  });
-
-  // Verzeichnis aus index.json
-  const STATUS = { entwurf: 'Entwurf', diskussion: 'zur Diskussion', bestellt: 'bestellt', umgesetzt: 'umgesetzt', verworfen: 'verworfen' };
-  const el = (tag, attrs = {}, ...kids) => {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
-    e.append(...kids.filter(k => k != null));
-    return e;
-  };
-  fetch('index.json?t=' + Date.now()).then(r => r.json()).then(index => {
-    document.getElementById('ver').textContent = 'Stand ' + index.stand;
-    document.getElementById('list').replaceChildren(...index.teile.map(t => el('section', {},
-      el('h4', {}, t.titel),
-      el('p', { class: 'teilinfo' }, t.beschreibung + ' · ', el('a', { href: t.seite }, t.seite.replace(/^https:\/\//, ''))),
-      el('table', {}, el('tbody', {}, ...t.varianten.filter(v => v.status !== 'verworfen').map(v => el('tr', {},
-        el('td', {}, el('a', { href: v.testlink.replace(index.installieren, '') }, v.titel)),
-        el('td', {}, el('span', { class: 'st' }, (STATUS[v.status] || v.status) + ' · '), v.beschreibung))))))));
-  }).catch(() => { document.getElementById('list').textContent = 'index.json konnte nicht geladen werden.'; });
-}
-</script>
+<h1>Das Layout-Labor ist umgezogen</h1>
+<p>Neue Adresse: <a href="https://hochparterre.github.io/hp-labor/">hochparterre.github.io/hp-labor</a>. Dort das Lesezeichen neu einrichten; die Inhalte sind jetzt mit einem Passwort geschützt.</p>
 </body>
 </html>

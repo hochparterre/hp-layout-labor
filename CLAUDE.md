@@ -9,7 +9,8 @@ Das Layout-Labor zeigt Varianten von Teilen der Website hochparterre.ch, nur im 
 - `src/kern.js`: Bedienfeld, Direktlinks, Ein- und Ausschalten. Für alle Teile gleich; für eine neue Variante nie ändern.
 - `labor.js` und `index.json` sind **erzeugt** (`node tools/build.js`). Nie von Hand ändern, immer mitcommitten.
 - `index.json` ist das Verzeichnis für DX: alle Teile und Varianten mit Status, Testlink und Livelink.
-- `t/index.html`: Seite hinter dem Testlink `…/t/#<teil>/<variante>`, auf die DX verlinkt.
+- `auslieferung/`: öffentliche Seiten der verschlüsselten Auslieferung (Übersicht, Seite einer Variante, `labor-web.js` mit dem Lesezeichen). Enthalten selbst keine Inhalte.
+- `tools/bilder.js`, `tools/auslieferung.js`, `tools/krypto.js`: Vorschaubilder und Verschlüsselung; laufen nur in GitHub Actions nach grüner Prüfung auf `main`.
 
 `ctx` in `setup`/`teardown`: `ctx.ziel` (Elemente des Teils), `ctx.$(selektor)`, `ctx.strength` (0.2–2, nur mit `strength: true`), `ctx.setStyle(el, eigenschaft, wert)`. Mit `setStyle` gesetzte Werte und `css` entfernt der Kern beim Wechsel selbst; `teardown` nur für anderes.
 
@@ -39,8 +40,10 @@ Inhalte und Texte der Website nicht verändern (keine erfundenen Titel, Zahlen o
 2. Datei anlegen, `status: 'entwurf'`, `von`: wer sie angelegt hat (z.B. «Claude, Chat ‹Titel›» oder der Name der Person), `erstellt`: heutiges Datum.
 3. `node tools/build.js` (erzeugt `labor.js` und `index.json`, prüft die Regeln).
 4. `node tools/rauchtest.js <teil>` (braucht Playwright und Zugang zu www.hochparterre.ch): keine Überlappungen, kein Fehler, nach dem Schliessen alles wie vorher. Wenn möglich die Variante zusätzlich ansehen (Screenshot bei 1440 und 390 px).
-5. Pull Request mit Testlink (`https://hochparterre.github.io/hp-layout-labor/t/#<teil>/<variante>`) und kurzer Begründung. Die Prüfung in GitHub Actions muss grün sein. Zusammenführen durch eine Person.
-6. Soll die Variante in DX besprochen werden: Status in einem eigenen kleinen Pull Request auf `diskussion` setzen, dann den Testlink in die Meldung.
+5. Pull Request mit Link (`https://hochparterre.github.io/hp-labor/t/#<teil>/<variante>`, **ohne** Schlüssel; nach dem Zusammenführen öffnet er mit dem Passwort) und kurzer Begründung: was die Variante zeigt, wie sie wirkt (nur CSS, oder JavaScript mit `setup`, oder neuer Motor). Die Prüfung in GitHub Actions muss grün sein. Zusammenführen von Hand durch eine Person.
+6. Soll die Variante in DX besprochen werden: Status in einem eigenen kleinen Pull Request auf `diskussion` setzen. Den Link mit Schlüssel holt eine Person aus dem Bedienfeld («Link für DX kopieren») oder von der Seite der Variante und setzt ihn in die Meldung.
+
+**Passwort und Schlüssel** gehören nie in Dateien, Commits, Pull Requests oder Chat-Nachrichten. Das Passwort liegt nur als Secret `LABOR_PASSWORT` in GitHub; Links mit Schlüssel stehen nur in DX und Jira.
 
 Ein Teil pro Pull Request; mehrere Varianten desselben Teils dürfen zusammen kommen. `labor.js` und `index.json` nach einem Rebase neu erzeugen statt Konflikte von Hand lösen.
 
