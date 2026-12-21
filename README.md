@@ -2,57 +2,56 @@
 
 Layout-Labor für hochparterre.ch: Varianten von Teilen der Website, die sich auf der echten Seite ausprobieren lassen. Ein Lesezeichen öffnet ein Bedienfeld, das nur im Browser der Person wirkt, die es anklickt. Die Website selbst wird nicht verändert.
 
-- **Installieren und Übersicht:** https://hochparterre.github.io/hp-layout-labor/
-- **Testlink einer Variante** (für Meldungen in DX und Jira): `https://hochparterre.github.io/hp-layout-labor/t/#<teil>/<variante>`, z.B. [`t/#raster/treppe`](https://hochparterre.github.io/hp-layout-labor/t/#raster/treppe)
-- **Verzeichnis für DX:** https://hochparterre.github.io/hp-layout-labor/index.json
+Dieses Repository ist die **Quelle** (privat): Varianten, Prüfung, Pull Requests. Ausgeliefert wird **verschlüsselt** über das öffentliche Repository [hochparterre/hp-labor](https://github.com/hochparterre/hp-labor) (GitHub Pages).
+
+- **Übersicht und Lesezeichen:** https://hochparterre.github.io/hp-labor/ (Passwort)
+- **Link zu einer Variante** (für Meldungen in DX und Jira): `https://hochparterre.github.io/hp-labor/t/#<teil>/<variante>&v=<fassung>&k=<schlüssel>`. Mit Schlüssel braucht es kein Passwort. «Link für DX kopieren» im Bedienfeld und «Link kopieren» auf der Seite der Variante geben ihn fertig.
 - **Varianten anlegen:** Regeln für Agenten und Menschen in [CLAUDE.md](CLAUDE.md)
 
 ## So funktioniert es
 
-- Das Lesezeichen enthält nur ein kurzes Lade-Skript. Bei jedem Klick holt es die aktuelle `labor.js` von GitHub Pages. Es läuft nur auf hochparterre.ch (nicht auf dx.hochparterre.ch oder anderen Websites). Wer es einmal eingerichtet hat, bekommt neue Teile und Varianten automatisch, rund eine Minute nach dem Zusammenführen auf `main`.
-- Das Bedienfeld zeigt die Teile der aktuellen Seite und ihre Varianten. Ein Livelink `https://www.hochparterre.ch/#labor=<teil>/<variante>` öffnet beim Klick auf das Lesezeichen nur diesen Teil, mit dieser Variante. «Link für DX kopieren» im Bedienfeld gibt den Testlink.
-- Varianten haben einen Status (`entwurf`, `diskussion`, `bestellt`, `umgesetzt`, `verworfen`). Ab `diskussion` sind sie unveränderlich; eine Änderung wird eine neue Variante. So zeigt ein Link in einer Meldung immer, was besprochen wurde.
+1. Varianten entstehen hier über Pull Requests. Die Prüfung (GitHub Actions «Prüfen») muss grün sein; zusammengeführt wird von Hand.
+2. Nach grüner Prüfung auf `main` macht GitHub Actions Vorschaubilder jeder Variante (Desktop und Handy, mit echten Bildern und Anzeigen), verschlüsselt Bündel, Verzeichnis und Bilder und legt sie als neue **Fassung** in hp-labor ab. Was die Prüfung nicht besteht, wird nicht ausgeliefert.
+3. Jede Fassung bleibt unter `v/<fassung>/` erhalten. Links tragen die Fassung, in der sie kopiert wurden; sie zeigen weiterhin, was besprochen wurde, auch wenn die Variante hier später gelöscht wird.
+4. Das Lesezeichen läuft nur auf hochparterre.ch. Es nimmt Fassung und Schlüssel aus einem Link (und entfernt sie sofort aus der Adresse) oder fragt einmal je Tab nach dem Passwort, entschlüsselt das Labor im Browser und startet es.
 
-## Verzeichnis für DX (`index.json`, Schema 1)
+Öffentlich in hp-labor sind nur: die Seiten ohne Inhalte, die Fassungsnummern mit Datum und das Verfahren. Teile, Varianten, Code und Bilder sind verschlüsselt; auch die Namen der Bilddateien verraten nichts.
 
-```json
-{
-  "schema": 1,
-  "stand": "2026-12-21 · aaa8e73",
-  "labor": "https://hochparterre.github.io/hp-layout-labor/labor.js",
-  "installieren": "https://hochparterre.github.io/hp-layout-labor/",
-  "status": ["entwurf", "diskussion", "bestellt", "umgesetzt", "verworfen"],
-  "teile": [{
-    "key": "raster", "titel": "Startseite: Raster", "beschreibung": "…", "seite": "https://www.hochparterre.ch/",
-    "varianten": [{
-      "key": "treppe", "titel": "Treppe", "beschreibung": "…", "status": "diskussion",
-      "erstellt": "2026-12-21", "von": "…", "basis": "dicht", "notiz": null,
-      "hash": "…",
-      "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/treppe",
-      "livelink": "https://www.hochparterre.ch/#labor=raster/treppe"
-    }]
-  }]
-}
-```
+## Verschlüsselung
 
-- `teil` + `variante` (`key`) bilden zusammen die feste Adresse einer Variante. Sie bleibt gültig, auch wenn die Variante verworfen wird.
-- `hash` ändert sich nur, wenn sich die Wirkung ändert; für Varianten ab `diskussion` bleibt er gleich.
-- GitHub Pages liefert die Datei mit `Access-Control-Allow-Origin: *` aus. DX kann sie auf dem Server abrufen und zwischenspeichern; im Browser verbietet die Content-Security-Policy von DX den Abruf.
-- Neue Felder kommen nur dazu; eine Änderung, die bestehende Felder bricht, bekommt `schema: 2`.
+- Schlüssel = PBKDF2-SHA256(Passwort, Salz `hp-layout-labor/v1`, 600 000 Runden), AES-256-GCM je Datei (`tools/krypto.js`, im Browser `auslieferung/labor-web.js`).
+- Der Schlüssel (nicht das Passwort) steht in den Links für DX und Jira, als Klartext (Entscheid 21.12.2026). Wer einen solchen Link hat, sieht alle Varianten aller Fassungen mit diesem Passwort.
+- Grenzen: ein gemeinsames Passwort, keine Konten je Person. Auf hochparterre.ch selbst ist nichts geheim: Läuft das Labor, könnten die Skripte der Seite (Anzeigen, Statistik) den entschlüsselten Code und den Schlüssel der Sitzung lesen.
+
+## Einrichten (einmalig)
+
+Reihenfolge so, dass das Labor nie ausfällt:
+
+1. **Öffentliches Repository** `hochparterre/hp-labor` anlegen (mit README), Settings › Pages › Source: «Deploy from a branch», `main`, `/ (root)`.
+2. **Deploy-Key:** Schlüsselpaar erzeugen (`ssh-keygen -t ed25519 -N "" -f hp-labor-deploy`). Den öffentlichen Teil in hp-labor unter Settings › Deploy keys mit **Allow write access** eintragen; den privaten Teil hier unter Settings › Secrets and variables › Actions als `AUSLIEFERUNG_SSH_KEY`. Danach die Dateien löschen.
+3. **Passwort:** lang und zufällig (mindestens 16 Zeichen, besser aus dem Passwort-Manager), hier als Secret `LABOR_PASSWORT`.
+4. Einen Pull Request zusammenführen (oder «Prüfen» auf `main` neu starten): Die erste Fassung erscheint in hp-labor.
+5. Auf https://hochparterre.github.io/hp-labor/ das Lesezeichen neu einrichten.
+6. **Dieses Repository privat stellen** (Settings › General › Danger Zone › Change visibility). Die alte Adresse hochparterre.github.io/hp-layout-labor fällt damit weg.
+
+**Passwort wechseln:** Secret `LABOR_PASSWORT` ändern und neu ausliefern. Neue Fassungen haben den neuen Schlüssel; alte Fassungen und Links bleiben mit dem alten Schlüssel lesbar. Soll das nicht sein, alte Fassungen in hp-labor löschen (Links darauf funktionieren dann nicht mehr).
+
+## Verzeichnis (`index.json`, Schema 1)
+
+`index.json` (hier, und verschlüsselt in jeder Fassung) listet alle Teile und Varianten mit Status, Herkunft, Codestücken (`code`), Testlink und Livelink (ohne Schlüssel). Für eine spätere Anbindung an DX: DX kann die verschlüsselte Fassung mit dem Schlüssel lesen; siehe Skizze in hochparterre-dx, `docs/themen/labor.md`.
 
 ## Prüfungen
 
-Bei jedem Pull Request und Push auf `main` (GitHub Actions, «Prüfen»):
+Bei jedem Pull Request und Push auf `main`:
 
 1. `node tools/build.js --pruefen`: Pflichtfelder, verbotene Befehle (kein Senden, Lesen oder Speichern von Daten, kein fremder Code, kein HTML), besprochene Varianten unverändert und nicht gelöscht, `labor.js` und `index.json` aktuell.
-2. `node tools/rauchtest.js`: jede Variante auf der echten Seite bei 1440 und 390 px, keine Überlappungen, keine Fehler, nach dem Schliessen alles wie vorher, Direktlink öffnet die richtige Variante.
+2. `node tools/rauchtest.js`: jede Variante auf der echten Seite bei 1440 und 390 px und alle Kombinationen von Teilen derselben Seite; keine Überlappungen, keine Reste nach dem Schliessen, Direktlink öffnet die richtige Variante.
+
+Nur auf `main`, nach grüner Prüfung: `node tools/bilder.js` und `node tools/auslieferung.js` (Job «ausliefern»).
 
 ## Sicherheit
 
-Was auf `main` liegt, läuft auf hochparterre.ch bei allen, die das Lesezeichen nutzen. GitHub Pages veröffentlicht `main` sofort, auch wenn die Prüfung noch läuft oder fehlschlägt. Darum:
-
-- **Branch-Schutz auf `main`** (Settings › Branches): Änderungen nur über Pull Request, Prüfung «pruefen» muss grün sein, eine Freigabe durch eine zweite Person, kein Force-Push.
-- **Zwei-Faktor-Anmeldung** in der Organisation erzwingen, Schreibrechte nur für wenige Personen, Repository beobachten («Watch»).
-- Die verbotenen Befehle in `tools/build.js` sind eine Schutzschiene gegen Versehen, kein Ersatz für das Lesen jedes Pull Requests.
-
-Die Website sendet derzeit keine Content-Security-Policy. Führt sie eine ein, kann das Nachladen von GitHub blockiert werden.
+- `main` ist geschützt (Ruleset «main schützen»): nur über Pull Request mit grüner Prüfung, Zusammenführen von Hand.
+- Ausgeliefert wird nur nach grüner Prüfung; ein Fehler auf `main` erreicht niemanden.
+- Die verbotenen Befehle in `tools/build.js` sind eine Schutzschiene gegen Versehen, kein Ersatz für das Lesen jedes Pull Requests. Besonders lesen: Änderungen an `src/kern.js`, an einem `motor()` und an Varianten mit `setup`.
+- Die Website sendet derzeit keine Content-Security-Policy. Führt sie eine ein, kann das Lesezeichen blockiert werden.

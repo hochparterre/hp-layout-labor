@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const BASIS_URL = 'https://hochparterre.github.io/hp-layout-labor/';
+const BASIS_URL = 'https://hochparterre.github.io/hp-labor/'; // öffentliche, verschlüsselte Auslieferung
 const STATUS = ['entwurf', 'diskussion', 'bestellt', 'umgesetzt', 'verworfen'];
 // Felder, die sich ändern dürfen, auch wenn eine Variante nicht mehr «entwurf» ist
 const META_FELDER = ['titel', 'beschreibung', 'status', 'von', 'erstellt', 'notiz'];
@@ -142,7 +142,7 @@ const inhalt = crypto.createHash('sha256').update(kern + teileJs).digest('hex').
 const datum = teile.flatMap(x => x.varianten.map(y => y.v.erstellt)).filter(Boolean).sort().pop() || '';
 const stand = `${datum} · ${inhalt}`;
 
-const META = { stand, basis: BASIS_URL };
+const META = { stand, fassung: inhalt, basis: BASIS_URL };
 const bundle = `// Erzeugt von tools/build.js – nicht von Hand ändern. Quelle: src/kern.js und teile/.
 // Layout-Labor für hochparterre.ch · Stand ${stand}
 (() => {
@@ -154,9 +154,16 @@ ${kern}
 })();
 `;
 
+const code = v => ({
+  css: v.css || null,
+  setup: v.setup ? String(v.setup) : null,
+  teardown: v.teardown ? String(v.teardown) : null,
+  schalter: SCHALTER.filter(f => v[f]),
+});
 const index = {
   schema: 1,
   stand,
+  fassung: inhalt,
   labor: BASIS_URL + 'labor.js',
   installieren: BASIS_URL,
   status: STATUS,
@@ -165,6 +172,8 @@ const index = {
     titel: x.t.titel,
     beschreibung: x.t.beschreibung,
     seite: x.t.seite,
+    ziel: x.t.ziel || null,
+    motor: x.t.motor ? String(x.t.motor) : null,
     varianten: x.varianten.map(({ v, hash: h }) => ({
       key: v.key,
       titel: v.titel,
@@ -175,8 +184,9 @@ const index = {
       basis: v.basis || null,
       notiz: v.notiz || null,
       hash: h,
-      testlink: `${BASIS_URL}t/#${x.t.key}/${v.key}`,
-      livelink: `${x.t.seite}#labor=${x.t.key}/${v.key}`,
+      testlink: `${BASIS_URL}t/#${x.t.key}/${v.key}&v=${inhalt}`,
+      livelink: `${x.t.seite}#labor=${x.t.key}/${v.key}&v=${inhalt}`,
+      code: code(v),
     })),
   })),
 };

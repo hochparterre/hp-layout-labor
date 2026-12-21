@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "stand": "2026-12-21 · f57150e",
-  "labor": "https://hochparterre.github.io/hp-layout-labor/labor.js",
-  "installieren": "https://hochparterre.github.io/hp-layout-labor/",
+  "stand": "2026-12-21 · 64768c0",
+  "fassung": "64768c0",
+  "labor": "https://hochparterre.github.io/hp-labor/labor.js",
+  "installieren": "https://hochparterre.github.io/hp-labor/",
   "status": [
     "entwurf",
     "diskussion",
@@ -16,6 +17,8 @@
       "titel": "Startseite: Dichte",
       "beschreibung": "Wie viel auf der Startseite auf einmal zu sehen ist: Spalten, Abstände, Bildhöhe, Text und Aufmacher.",
       "seite": "https://www.hochparterre.ch/",
+      "ziel": ".blog__grid--list",
+      "motor": null,
       "varianten": [
         {
           "key": "aufmacher-flach",
@@ -27,8 +30,14 @@
           "basis": null,
           "notiz": null,
           "hash": "379de2de04498b16",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/aufmacher-flach",
-          "livelink": "https://www.hochparterre.ch/#labor=dichte/aufmacher-flach"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#dichte/aufmacher-flach&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/aufmacher-flach&v=64768c0",
+          "code": {
+            "css": "\n    @media (min-width: 768px) {\n      .blog__highlight .articleTeaser .articleTeaser__media { aspect-ratio: 1075 / 400 !important; }\n    }",
+            "setup": null,
+            "teardown": null,
+            "schalter": []
+          }
         },
         {
           "key": "grosszuegig",
@@ -40,8 +49,14 @@
           "basis": null,
           "notiz": null,
           "hash": "54d882dc39d11292",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/grosszuegig",
-          "livelink": "https://www.hochparterre.ch/#labor=dichte/grosszuegig"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#dichte/grosszuegig&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/grosszuegig&v=64768c0",
+          "code": {
+            "css": "\n    @media (min-width: 768px) { .blog__grid--list { column-gap: 64px !important; row-gap: 64px; } }\n    @media (min-width: 1500px) { .blog__grid--list { --grid-cols: 3 !important; } }",
+            "setup": null,
+            "teardown": null,
+            "schalter": []
+          }
         },
         {
           "key": "kompakt",
@@ -53,8 +68,14 @@
           "basis": null,
           "notiz": null,
           "hash": "0d8c84ed8afaecde",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/kompakt",
-          "livelink": "https://www.hochparterre.ch/#labor=dichte/kompakt"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#dichte/kompakt&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/kompakt&v=64768c0",
+          "code": {
+            "css": "\n    .blog__grid--list { column-gap: 24px !important; row-gap: 24px; }\n    .blog__grid--list .articleTeaser__media:not(.articleTeaser__media--portrait) { aspect-ratio: 16 / 9 !important; }\n    .blog__grid--list .articleTeaser__teaser { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
+            "setup": null,
+            "teardown": null,
+            "schalter": []
+          }
         },
         {
           "key": "nur-titel",
@@ -66,8 +87,14 @@
           "basis": null,
           "notiz": null,
           "hash": "ef8e6df3dc1aad6d",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/nur-titel",
-          "livelink": "https://www.hochparterre.ch/#labor=dichte/nur-titel"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#dichte/nur-titel&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/nur-titel&v=64768c0",
+          "code": {
+            "css": "\n    @media (min-width: 768px) { .blog__grid--list { column-gap: 32px !important; row-gap: 32px; } }\n    .blog__grid--list .articleTeaser__media:not(.articleTeaser__media--portrait) { aspect-ratio: 16 / 9 !important; }\n    .blog__grid--list .articleTeaser__teaser { display: none !important; }",
+            "setup": null,
+            "teardown": null,
+            "schalter": []
+          }
         },
         {
           "key": "regler",
@@ -79,8 +106,16 @@
           "basis": null,
           "notiz": null,
           "hash": "3f8a61c4d3d5139e",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/regler",
-          "livelink": "https://www.hochparterre.ch/#labor=dichte/regler"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#dichte/regler&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/regler&v=64768c0",
+          "code": {
+            "css": "\n    .blog__grid--list { column-gap: var(--hp-abstand) !important; row-gap: var(--hp-abstand); }\n    .blog__grid--list .articleTeaser__media:not(.articleTeaser__media--portrait) { aspect-ratio: var(--hp-bild) !important; }",
+            "setup": "setup(ctx) {\n    const s = ctx.strength;\n    const hoehe = 0.55 + 0.45 * s; // 1 = heute (263:196)\n    ctx.ziel.forEach(g => {\n      const basis = parseFloat(getComputedStyle(g).getPropertyValue('--gap-s')) || 40; // Abstand der Seite: 40 px, auf dem Handy 24 px\n      ctx.setStyle(g, '--hp-abstand', Math.round(basis * s) + 'px');\n      ctx.setStyle(g, '--hp-bild', '263 / ' + (196 * hoehe).toFixed(1));\n    });\n  }",
+            "teardown": null,
+            "schalter": [
+              "strength"
+            ]
+          }
         },
         {
           "key": "vier-spalten",
@@ -92,8 +127,14 @@
           "basis": null,
           "notiz": null,
           "hash": "9c60f3cc98b70447",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/vier-spalten",
-          "livelink": "https://www.hochparterre.ch/#labor=dichte/vier-spalten"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#dichte/vier-spalten&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/vier-spalten&v=64768c0",
+          "code": {
+            "css": "\n    @media (min-width: 768px) { .blog__grid--list { column-gap: 32px !important; row-gap: 32px; } }\n    @media (min-width: 1100px) { .blog__grid--list { --grid-cols: 4 !important; } }\n    @media (min-width: 1500px) { .blog__grid--list { --grid-cols: 5 !important; } }",
+            "setup": null,
+            "teardown": null,
+            "schalter": []
+          }
         }
       ]
     },
@@ -102,6 +143,8 @@
       "titel": "Startseite: Raster",
       "beschreibung": "Anordnung der Artikel-Blöcke auf der Startseite.",
       "seite": "https://www.hochparterre.ch/",
+      "ziel": ".blog__grid--list",
+      "motor": "motor() {\n    const UNIT = 4;                 // Rasterhöhe in px für Masonry\n    const SPACER = 'hp-spacer';\n    const CSS = `\n      .blog__grid--list { grid-auto-rows:${UNIT}px!important; grid-template-rows:none!important; row-gap:0!important;\n        grid-auto-flow:row dense!important; align-items:start!important; }\n      .blog__grid--list > *:not(.${SPACER}) { grid-row-start:auto!important; }\n      .blog__grid--list > .adWrapper { height:auto!important; }\n      .${SPACER} { pointer-events:none; visibility:hidden; }`;\n\n    let v = null, c = null, gap = 40, raf = 0, lastCols = null, ro = null, mo = null, style = null;\n    const offsets = new Map();\n    const grids = () => c.ziel;\n    const cols = () => getComputedStyle(grids()[0]).gridTemplateColumns.split(' ').length;\n    const items = g => [...g.children].filter(e => !e.classList.contains(SPACER));\n\n    // Fester Zufall pro Artikel (aus dem Link): gleiches Layout bei jedem Laden\n    const rand = (key, salt) => {\n      let h = 2166136261;\n      for (const ch of key + salt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);\n      return ((h >>> 0) % 10000) / 10000;\n    };\n\n    const addSpacers = () => {\n      const n = cols();\n      if (n < 2) return;\n      const steps = n === 2 ? [0, 1] : [0, 1, 0.5];\n      grids().forEach(g => steps.forEach((f, i) => {\n        if (!f || i >= n) return;\n        const s = document.createElement('div');\n        s.className = SPACER;\n        const span = Math.max(1, Math.round((160 * c.strength * f) / UNIT));\n        s.style.cssText = `grid-column:${i + 1}!important;grid-row:1 / span ${span}!important;`;\n        g.prepend(s);\n      }));\n    };\n\n    const loosen = el => {\n      if (el.classList.contains('adWrapper') || !el.offsetParent) { offsets.set(el, 0); return; }\n      const key = el.getAttribute('href') || el.textContent.slice(0, 80);\n      const wide = el.classList.contains('articleTeaser--span2');\n      const single = cols() < 2;\n      const minAll = Math.max(0.6, 1 - 0.2 * c.strength);\n      const minW = single ? Math.max(minAll, 0.9) : wide ? (1 + minAll) / 2 : minAll;\n      const w = minW + (1 - minW) * rand(key, 'w');\n      c.setStyle(el, 'width', `${(w * 100).toFixed(1)}%`);\n      c.setStyle(el, 'justify-self', ['start', 'center', 'end'][Math.floor(rand(key, 'x') * 3)]);\n      const top = Math.round(110 * c.strength * (single ? 0.3 : 1) * rand(key, 'y'));\n      c.setStyle(el, 'margin-top', `${top}px`);\n      offsets.set(el, top);\n    };\n\n    const fit = el => {\n      if (v.jitter && !offsets.has(el)) loosen(el);\n      const h = el.getBoundingClientRect().height;\n      const span = h > 0 ? Math.ceil((h + (offsets.get(el) || 0) + gap) / UNIT) : 1;\n      c.setStyle(el, 'grid-row-end', `span ${span}`);\n    };\n\n    const layout = () => {\n      cancelAnimationFrame(raf);\n      raf = requestAnimationFrame(() => {\n        if (!v) return;\n        const n = cols();\n        if (lastCols !== null && n !== lastCols) { // Umbruch Handy/Desktop: neu aufbauen\n          const keep = [v, c]; aus(); an(...keep); return;\n        }\n        lastCols = n;\n        grids().forEach(g => items(g).forEach(fit));\n      });\n    };\n\n    function an(variante, ctx) {\n      if (!variante.masonry) return;\n      v = variante; c = ctx;\n      gap = parseFloat(getComputedStyle(grids()[0]).columnGap) || gap;\n      style = document.createElement('style');\n      style.textContent = CSS;\n      document.head.appendChild(style);\n      if (v.stagger) addSpacers();\n      ro = new ResizeObserver(layout);\n      const observe = () => grids().forEach(g => items(g).forEach(e => ro.observe(e)));\n      mo = new MutationObserver(() => { observe(); layout(); });\n      grids().forEach(g => mo.observe(g, { childList: true }));\n      addEventListener('resize', layout);\n      observe();\n      layout();\n    }\n\n    function aus() {\n      if (!v) return;\n      cancelAnimationFrame(raf);\n      ro.disconnect();\n      mo.disconnect();\n      removeEventListener('resize', layout);\n      style.remove();\n      grids().forEach(g => g.querySelectorAll(':scope > .' + SPACER).forEach(s => s.remove()));\n      offsets.clear();\n      lastCols = null;\n      v = null;\n    }\n\n    // Ein anderer Teil auf derselben Seite hat umgeschaltet: Abstand neu lesen und neu anordnen\n    function neu() {\n      if (!v) return;\n      gap = parseFloat(getComputedStyle(grids()[0]).columnGap) || gap;\n      offsets.clear();\n      layout();\n    }\n\n    return { an, aus, neu };\n  }",
       "varianten": [
         {
           "key": "dicht",
@@ -113,8 +156,16 @@
           "basis": null,
           "notiz": null,
           "hash": "abd81a3d78ad5e32",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/dicht",
-          "livelink": "https://www.hochparterre.ch/#labor=raster/dicht"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#raster/dicht&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/dicht&v=64768c0",
+          "code": {
+            "css": null,
+            "setup": null,
+            "teardown": null,
+            "schalter": [
+              "masonry"
+            ]
+          }
         },
         {
           "key": "gleich",
@@ -126,8 +177,14 @@
           "basis": null,
           "notiz": null,
           "hash": "eaf741825fd5fffc",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/gleich",
-          "livelink": "https://www.hochparterre.ch/#labor=raster/gleich"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#raster/gleich&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/gleich&v=64768c0",
+          "code": {
+            "css": "\n    .blog__grid--list { align-items:stretch!important; }\n    .blog__grid--list > .articleTeaser > .articleTeaser__bg { height:100%; }\n    .blog__grid--list > .articleTeaser--blackReduced { align-self:start!important; }\n    .blog__grid--list .articleTeaser__teaser { display:-webkit-box!important; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }",
+            "setup": null,
+            "teardown": null,
+            "schalter": []
+          }
         },
         {
           "key": "luftig",
@@ -139,8 +196,18 @@
           "basis": "dicht",
           "notiz": null,
           "hash": "53bdb813e1fd3b2d",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/luftig",
-          "livelink": "https://www.hochparterre.ch/#labor=raster/luftig"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#raster/luftig&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/luftig&v=64768c0",
+          "code": {
+            "css": null,
+            "setup": null,
+            "teardown": null,
+            "schalter": [
+              "masonry",
+              "jitter",
+              "strength"
+            ]
+          }
         },
         {
           "key": "treppe",
@@ -152,8 +219,18 @@
           "basis": "dicht",
           "notiz": null,
           "hash": "71b80d87b6b49816",
-          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/treppe",
-          "livelink": "https://www.hochparterre.ch/#labor=raster/treppe"
+          "testlink": "https://hochparterre.github.io/hp-labor/t/#raster/treppe&v=64768c0",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/treppe&v=64768c0",
+          "code": {
+            "css": null,
+            "setup": null,
+            "teardown": null,
+            "schalter": [
+              "masonry",
+              "stagger",
+              "strength"
+            ]
+          }
         }
       ]
     }

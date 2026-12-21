@@ -3,6 +3,9 @@
 // Der Kern ist für alle Teile gleich. Neue Varianten gehören in teile/, nicht hierher.
 
 const ID = 'hp-labor';
+// Vom Lesezeichen übergeben: Schlüssel für Links nach DX und Jira (nie in die Adresse der Seite schreiben)
+const ZUGANG = window['hp-labor-zugang'] || {};
+delete window['hp-labor-zugang'];
 
 // Nur auf hochparterre.ch (nicht auf dx.hochparterre.ch)
 const ort = location.hostname;
@@ -13,7 +16,7 @@ const ORIGINAL = { key: 'original', titel: 'Original', beschreibung: 'So, wie di
 const varianten = t => [ORIGINAL, ...t.varianten.filter(v => v.status !== 'verworfen')];
 const finde = (t, key) => t.varianten.find(v => v.key === key) || ORIGINAL;
 const teilVon = key => TEILE.find(t => t.key === key);
-const testlink = (t, v) => `${META.basis}t/#${t.key}/${v.key}`;
+const testlink = (t, v) => `${META.basis}t/#${t.key}/${v.key}&v=${META.fassung}${ZUGANG.k ? '&k=' + ZUGANG.k : ''}`;
 const STATUS = { entwurf: 'Entwurf', diskussion: 'zur Diskussion', bestellt: 'bestellt', umgesetzt: 'umgesetzt', verworfen: 'verworfen' };
 
 // Direktlink: #labor=teil/variante (optional &s=Stärke)
@@ -183,7 +186,7 @@ function render() {
   $('.d').textContent = v.beschreibung + (v.von ? ` (${v.von}, ${v.erstellt})` : '');
   $('.cp').hidden = v.key === 'original';
   $('.alle').hidden = !fokus || hier.length < 2;
-  $('.k').textContent = `Tasten 1–${Math.min(list.length, 9)} · Stand ${META.stand}`;
+  $('.k').textContent = `Tasten 1–${Math.min(list.length, 9)} · Fassung ${META.fassung}`;
 }
 
 sel.addEventListener('change', () => { aktiv = sel.value; render(); });
