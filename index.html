@@ -68,18 +68,19 @@ code{overflow-wrap:anywhere}
 <li>Breiten testen: Fenster schmaler ziehen, das Layout rechnet sich neu.</li>
 </ol>
 
-<p class="note">Das Lesezeichen lädt bei jedem Klick die aktuelle Fassung von <code>labor.js</code> aus dem GitHub-Repository <a href="https://github.com/hochparterre/hp-layout-labor">hochparterre/hp-layout-labor</a>. Der Code verändert nur die Darstellung der Seite, sendet nichts und speichert nichts.</p>
+<p class="note">Das Lesezeichen läuft nur auf hochparterre.ch und lädt bei jedem Klick die aktuelle Fassung von <code>labor.js</code> aus dem GitHub-Repository <a href="https://github.com/hochparterre/hp-layout-labor">hochparterre/hp-layout-labor</a>. Der Code verändert nur die Darstellung der Seite, sendet nichts und speichert nichts.</p>
 <p class="small">Neue Variante ergänzen: siehe README im Repository.</p>
 </main>
 
 <script>
 {
-  // Lade-Lesezeichen: holt labor.js frisch von GitHub Pages, bei Ausfall von jsDelivr
-  const loader = "(()=>{if(window['hp-labor'])return window['hp-labor'].destroy();" +
-    "const u=['https://hochparterre.github.io/hp-layout-labor/labor.js','https://cdn.jsdelivr.net/gh/hochparterre/hp-layout-labor@main/labor.js'];" +
-    "const t=i=>{const s=document.createElement('script');s.src=u[i]+'?t='+Date.now();" +
-    "s.onerror=()=>{s.remove();i+1<u.length?t(i+1):alert('Layout-Labor konnte nicht geladen werden.')};" +
-    "document.head.appendChild(s)};t(0)})()";
+  // Lade-Lesezeichen: läuft nur auf hochparterre.ch und holt labor.js frisch von GitHub Pages
+  const loader = "(()=>{if(!/(^|\\.)hochparterre\\.ch$/.test(location.hostname)||/^dx\\./.test(location.hostname))" +
+    "return alert('Das Layout-Labor läuft nur auf hochparterre.ch.');" +
+    "if(window['hp-labor'])return window['hp-labor'].destroy();" +
+    "const s=document.createElement('script');s.src='https://hochparterre.github.io/hp-layout-labor/labor.js?t='+Date.now();" +
+    "s.onerror=()=>{s.remove();alert('Layout-Labor konnte nicht geladen werden.')};" +
+    "document.head.appendChild(s)})()";
   const href = 'javascript:' + encodeURIComponent(loader);
   const bm = document.getElementById('bm');
   const code = document.getElementById('code');

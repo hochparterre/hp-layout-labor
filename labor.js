@@ -14,7 +14,7 @@
 //   teardown(ctx)      eigenes Aufräumen beim Wechsel (optional; setStyle-Werte und css werden ohnehin entfernt)
 (() => {
   const ID = 'hp-labor';
-  const VERSION = '2026-12-21.1';
+  const VERSION = '2026-12-21.2';
 
   const VARIANTS = [
     { key: 'original', label: 'Original', desc: 'Die Startseite, wie sie heute ist.' },
@@ -35,6 +35,10 @@
 
   // Katalog-Modus: die Installationsseite liest hier nur die Liste der Varianten aus
   if (typeof window.HP_LABOR_CATALOG === 'function') { window.HP_LABOR_CATALOG(VARIANTS, VERSION); return; }
+
+  // Nur auf hochparterre.ch (nicht auf Unterseiten-Diensten wie dx.)
+  const ort = location.hostname;
+  if (!/(^|\.)hochparterre\.ch$/.test(ort) || /^dx\./.test(ort)) { alert('Das Layout-Labor läuft nur auf hochparterre.ch.'); return; }
 
   if (window[ID]) { window[ID].destroy(); return; }
 

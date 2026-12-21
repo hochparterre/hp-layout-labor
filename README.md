@@ -6,7 +6,7 @@ Layout-Labor für die Startseite von hochparterre.ch: Ein Lesezeichen öffnet ei
 
 ## So funktioniert es
 
-- Das Lesezeichen enthält nur ein kurzes Lade-Skript. Bei jedem Klick holt es die aktuelle `labor.js` von GitHub Pages; fällt Pages aus, von jsDelivr.
+- Das Lesezeichen enthält nur ein kurzes Lade-Skript. Bei jedem Klick holt es die aktuelle `labor.js` von GitHub Pages. Es läuft nur auf hochparterre.ch (nicht auf dx.hochparterre.ch oder anderen Websites).
 - Wer das Lesezeichen einmal eingerichtet hat, bekommt jede neue Variante automatisch. Nach einer Änderung auf `main` dauert es rund eine Minute, bis GitHub Pages die neue Fassung ausliefert.
 - Die Installationsseite (`index.html`) liest die Variantenliste direkt aus `labor.js` und zeigt sie dadurch immer aktuell an.
 
