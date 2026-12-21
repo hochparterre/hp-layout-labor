@@ -46,4 +46,4 @@ Ein Teil pro Pull Request; mehrere Varianten desselben Teils dürfen zusammen ko
 
 ## Neuer Teil
 
-Ordner `teile/<teil>/` mit `teil.js`. `ziel` so wählen, dass es nur auf den gemeinten Seiten vorkommt. Gemeinsames Verhalten mehrerer Varianten in `motor()`: gibt `{ an(variante, ctx), aus() }` zurück; `aus()` muss alles zurücknehmen, was `an()` eingefügt hat (Elemente, Beobachter, Listener). Der Rauchtest prüft das für jeden Teil.
+Ordner `teile/<teil>/` mit `teil.js`. `ziel` so wählen, dass es nur auf den gemeinten Seiten vorkommt. Gemeinsames Verhalten mehrerer Varianten in `motor()`: gibt `{ an(variante, ctx), aus(), neu() }` zurück; `aus()` muss alles zurücknehmen, was `an()` eingefügt hat (Elemente, Beobachter, Listener). `neu()` (optional) ruft der Kern auf, wenn ein anderer Teil auf derselben Seite umschaltet, z.B. um neu zu messen. Mehrere Teile auf derselben Seite müssen sich kombinieren lassen. Der Rauchtest prüft jeden Teil einzeln und alle Kombinationen von Teilen derselben Seite.

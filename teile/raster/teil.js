@@ -5,6 +5,7 @@
 //   stagger: true   Spalten beginnen versetzt (nur mit masonry)
 //   jitter:  true   jeder Artikel mit festem Versatz in Breite, Lage und Abstand (nur mit masonry)
 // Die Stärke (ctx.strength, 0.2–2) wirkt auf stagger und jitter.
+// Abstand zwischen den Blöcken: der Spaltenabstand der Seite (so wirken Varianten anderer Teile, z.B. «dichte», mit).
 module.exports = {
   key: 'raster',
   titel: 'Startseite: Raster',
@@ -88,7 +89,7 @@ module.exports = {
     function an(variante, ctx) {
       if (!variante.masonry) return;
       v = variante; c = ctx;
-      gap = parseFloat(getComputedStyle(grids()[0]).rowGap) || gap;
+      gap = parseFloat(getComputedStyle(grids()[0]).columnGap) || gap;
       style = document.createElement('style');
       style.textContent = CSS;
       document.head.appendChild(style);
@@ -115,6 +116,14 @@ module.exports = {
       v = null;
     }
 
-    return { an, aus };
+    // Ein anderer Teil auf derselben Seite hat umgeschaltet: Abstand neu lesen und neu anordnen
+    function neu() {
+      if (!v) return;
+      gap = parseFloat(getComputedStyle(grids()[0]).columnGap) || gap;
+      offsets.clear();
+      layout();
+    }
+
+    return { an, aus, neu };
   },
 };

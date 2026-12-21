@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "stand": "2026-12-21 · aaa8e73",
+  "stand": "2026-12-21 · f57150e",
   "labor": "https://hochparterre.github.io/hp-layout-labor/labor.js",
   "installieren": "https://hochparterre.github.io/hp-layout-labor/",
   "status": [
@@ -11,6 +11,92 @@
     "verworfen"
   ],
   "teile": [
+    {
+      "key": "dichte",
+      "titel": "Startseite: Dichte",
+      "beschreibung": "Wie viel auf der Startseite auf einmal zu sehen ist: Spalten, Abstände, Bildhöhe, Text und Aufmacher.",
+      "seite": "https://www.hochparterre.ch/",
+      "varianten": [
+        {
+          "key": "aufmacher-flach",
+          "titel": "Flacher Aufmacher",
+          "beschreibung": "Der Aufmacher (Slider oben) ist flacher, Bild im Format 1075:400 statt 1075:575. Auf Desktop beginnt das Raster damit im ersten Bildschirm. Das Raster selbst bleibt.",
+          "status": "entwurf",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "379de2de04498b16",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/aufmacher-flach",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/aufmacher-flach"
+        },
+        {
+          "key": "grosszuegig",
+          "titel": "Grosszügig",
+          "beschreibung": "Weniger dicht als heute: ab Tablet Abstand 64 statt 40 px, auf breiten Bildschirmen höchstens 3 Spalten. Auf dem Handy wie heute. Zum Vergleich in die andere Richtung.",
+          "status": "entwurf",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "54d882dc39d11292",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/grosszuegig",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/grosszuegig"
+        },
+        {
+          "key": "kompakt",
+          "titel": "Kompakt",
+          "beschreibung": "Gleiche Spalten, aber Abstand 24 px, Bilder im Format 16:9 statt rund 4:3 und Lead auf zwei Zeilen. Etwa ein Viertel mehr Teaser auf gleichem Scrollweg.",
+          "status": "entwurf",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "0d8c84ed8afaecde",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/kompakt",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/kompakt"
+        },
+        {
+          "key": "nur-titel",
+          "titel": "Nur Titel",
+          "beschreibung": "Teaser ohne Lead, nur Bild 16:9, Titel und Autorenzeile; ab Tablet Abstand 32 px. Die dichteste Variante, eher Übersicht als Einladung zum Lesen.",
+          "status": "entwurf",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "ef8e6df3dc1aad6d",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/nur-titel",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/nur-titel"
+        },
+        {
+          "key": "regler",
+          "titel": "Regler",
+          "beschreibung": "Zum Ausloten: Der Schieber «Stärke» steuert Abstand und Bildhöhe zusammen. 1 = wie heute (Abstand und Bild rund 4:3), kleiner = dichter (bis ein Fünftel des Abstands, flache Bilder), grösser = lockerer (doppelter Abstand, höhere Bilder).",
+          "status": "entwurf",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "3f8a61c4d3d5139e",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/regler",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/regler"
+        },
+        {
+          "key": "vier-spalten",
+          "titel": "Vier Spalten",
+          "beschreibung": "Vier Spalten schon ab 1100 px Fensterbreite (heute ab 1500 px), fünf ab 1500 px; ab Tablet Abstand 32 px. Kleinere Bilder, Schrift bleibt gleich. Auf dem Handy wie heute.",
+          "status": "entwurf",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "9c60f3cc98b70447",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#dichte/vier-spalten",
+          "livelink": "https://www.hochparterre.ch/#labor=dichte/vier-spalten"
+        }
+      ]
+    },
     {
       "key": "raster",
       "titel": "Startseite: Raster",

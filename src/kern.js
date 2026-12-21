@@ -79,6 +79,11 @@ function an(teilKey, key, s) {
   const c = ctxFor(t, st);
   if (v.setup) { try { v.setup(c); } catch (e) { fehler(t, v, e); } }
   if (st.motor && v.key !== 'original') { try { st.motor.an(v, c); } catch (e) { fehler(t, v, e); } }
+  // Andere Teile auf dieser Seite benachrichtigen (z.B. Raster neu anordnen, wenn die Dichte wechselt)
+  requestAnimationFrame(() => hier.forEach(x => {
+    const s2 = zustand.get(x.key);
+    if (x.key !== t.key && s2.motor && s2.motor.neu) { try { s2.motor.neu(); } catch (e) { fehler(x, finde(x, s2.v), e); } }
+  }));
   merkeLink(t, v, st);
   render();
 }
