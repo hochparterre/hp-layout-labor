@@ -28,7 +28,7 @@ Dieses Repository ist die **Quelle** (privat): Varianten, Prüfung, Pull Request
 Reihenfolge so, dass das Labor nie ausfällt:
 
 1. **Öffentliches Repository** `hochparterre/hp-labor` anlegen (mit README), Settings › Pages › Source: «Deploy from a branch», `main`, `/ (root)`.
-2. **Deploy-Key:** Schlüsselpaar erzeugen (`ssh-keygen -t ed25519 -N "" -f hp-labor-deploy`). Den öffentlichen Teil in hp-labor unter Settings › Deploy keys mit **Allow write access** eintragen; den privaten Teil hier unter Settings › Secrets and variables › Actions als `AUSLIEFERUNG_SSH_KEY`. Danach die Dateien löschen.
+2. **GitHub App** (Deploy-Keys sind in der Organisation gesperrt): Organisation › Settings › Developer settings › GitHub Apps › New GitHub App. Name `hp-labor-auslieferung`, Homepage `https://hochparterre.github.io/hp-labor/`, Webhook **Active** aus, Repository permissions › **Contents: Read and write**, «Only on this account». Danach: App ID notieren, «Generate a private key» (lädt eine .pem-Datei), «Install App» › Only select repositories › `hp-labor`. Hier unter Settings › Secrets and variables › Actions: Variable `AUSLIEFERUNG_APP_ID` (App ID) und Secret `AUSLIEFERUNG_APP_KEY` (ganzer Inhalt der .pem-Datei). Die .pem-Datei danach löschen.
 3. **Passwort:** lang und zufällig (mindestens 16 Zeichen, besser aus dem Passwort-Manager), hier als Secret `LABOR_PASSWORT`.
 4. Einen Pull Request zusammenführen (oder «Prüfen» auf `main` neu starten): Die erste Fassung erscheint in hp-labor.
 5. Auf https://hochparterre.github.io/hp-labor/ das Lesezeichen neu einrichten.
