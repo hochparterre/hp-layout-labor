@@ -19,11 +19,12 @@ const nur = process.argv[2];
 const BREITEN = [1440, 390];
 const probleme = [];
 
-// Zustand des Ziels: Höhe, Überlappungen, Inline-Styles, eingefügte Elemente
+// Zustand des Ziels: Überlappungen und Reste des Labors. Das Labor setzt Inline-Styles immer mit !important;
+// die Seite selbst verändert sich laufend (Anzeigen, Bilder), darum zählen nur solche Reste, nicht Höhen.
 const messen = ziel => {
   const els = [...document.querySelectorAll(ziel)];
   if (!els.length) return null;
-  let ov = 0, styles = 0, fremd = 0;
+  let ov = 0, rest = 0, fremd = 0;
   for (const g of els) {
     const kinder = [...g.children].filter(c => !c.classList.contains('hp-spacer'));
     const bs = kinder.map(c => c.getBoundingClientRect()).filter(b => b.height > 0 && b.width > 0);
@@ -31,11 +32,12 @@ const messen = ziel => {
       const a = bs[i], b = bs[j];
       if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) ov++;
     }
-    styles += kinder.filter(c => c.getAttribute('style')).length + (g.getAttribute('style') ? 1 : 0);
+    rest += [g, ...g.querySelectorAll('[style]')].filter(e => /!\s*important/.test(e.getAttribute('style') || '')).length;
     fremd += g.querySelectorAll('.hp-spacer').length;
   }
-  return { h: Math.round(els.reduce((s, g) => s + g.getBoundingClientRect().height, 0)), ov, styles, fremd,
-    css: document.querySelectorAll('style[data-labor]').length };
+  return { ov, rest, fremd,
+    css: document.querySelectorAll('style[data-labor]').length
+      + [...document.querySelectorAll('style')].filter(x => x.textContent.includes('hp-spacer')).length };
 };
 
 // Seite laden, bei Netzwerkfehlern bis zu dreimal (GitHub-Rechner erreichen hochparterre.ch nicht immer beim ersten Mal)
