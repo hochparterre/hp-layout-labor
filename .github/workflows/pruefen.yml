@@ -50,13 +50,13 @@ jobs:
       cancel-in-progress: false
     env:
       LABOR_PASSWORT: ${{ secrets.LABOR_PASSWORT }}
-      HAT_SCHLUESSEL: ${{ secrets.AUSLIEFERUNG_SSH_KEY != '' }}
+      HAT_APP: ${{ secrets.AUSLIEFERUNG_APP_KEY != '' && vars.AUSLIEFERUNG_APP_ID != '' }}
     steps:
       - name: Geheimnisse vorhanden?
         id: bereit
         run: |
-          if [ -z "$LABOR_PASSWORT" ] || [ "$HAT_SCHLUESSEL" != "true" ]; then
-            echo "::warning::LABOR_PASSWORT oder AUSLIEFERUNG_SSH_KEY fehlt: keine Auslieferung."
+          if [ -z "$LABOR_PASSWORT" ] || [ "$HAT_APP" != "true" ]; then
+            echo "::warning::LABOR_PASSWORT, AUSLIEFERUNG_APP_KEY oder AUSLIEFERUNG_APP_ID fehlt: keine Auslieferung."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -80,12 +80,23 @@ jobs:
         if: steps.bereit.outputs.ok == 'true'
         run: node tools/bilder.js "$RUNNER_TEMP/bilder"
 
+      # Kurzlebiger Token (eine Stunde) der GitHub App «hp-labor-auslieferung», nur für hp-labor, nur Inhalte
+      - name: Zugang zu hp-labor
+        if: steps.bereit.outputs.ok == 'true'
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.AUSLIEFERUNG_APP_ID }}
+          private-key: ${{ secrets.AUSLIEFERUNG_APP_KEY }}
+          owner: hochparterre
+          repositories: hp-labor
+
       - name: Auslieferung holen
         if: steps.bereit.outputs.ok == 'true'
         uses: actions/checkout@v4
         with:
           repository: hochparterre/hp-labor
-          ssh-key: ${{ secrets.AUSLIEFERUNG_SSH_KEY }}
+          token: ${{ steps.app.outputs.token }}
           path: auslieferung-ziel
 
       - name: Verschlüsseln und schieben
