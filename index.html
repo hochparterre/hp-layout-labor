@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout-Labor für hochparterre.ch</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#555,#aaa);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#f3f3f3,#1d1d1d);--acc:light-dark(#d4001a,#ff4d5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 16px}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px}
+h3{font-size:18px;margin:36px 0 8px}
+p.lead{font-size:18px;max-width:62ch;margin:0 0 32px}
+.card{border:2px solid var(--line);padding:24px;box-shadow:12px 12px 0 var(--line);max-width:640px;margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+a.bm{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;cursor:grab;border:2px solid var(--acc)}
+a.bm::before{content:"⠿";margin-right:10px;opacity:.8}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--mute);background:var(--soft);color:var(--ink);resize:vertical}
+table{border-collapse:collapse;max-width:760px;width:100%}
+td{border-top:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
+td:first-child{white-space:nowrap;width:10em;font-weight:600}
+@media(max-width:600px){td{display:block;padding:4px 0;border:0}tr{display:block;border-top:1px solid var(--line);padding:8px 0}}
+ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
+.note{border-left:4px solid var(--acc);padding:4px 0 4px 16px;max-width:70ch}
+.small{color:var(--mute);font-size:14px}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Layout-Labor für hochparterre.ch</h1>
+<p class="lead">Ein Lesezeichen öffnet auf der Startseite von hochparterre.ch ein Bedienfeld, in dem sich Raster-Varianten live vergleichen lassen. Alles passiert nur im eigenen Browser, die Website selbst ändert sich nicht. Neue Varianten erscheinen automatisch, ohne das Lesezeichen neu einzurichten.</p>
+
+<section class="card">
+  <h2>Layout-Labor</h2>
+  <p>In die Lesezeichenleiste ziehen. Klick auf hochparterre.ch öffnet das Labor, ein zweiter Klick oder × schliesst es.</p>
+  <div class="row">
+    <a class="bm" id="bm" href="#" title="In die Lesezeichenleiste ziehen">Layout-Labor</a>
+    <button type="button" id="copy">Lesezeichen-Code kopieren</button>
+  </div>
+  <textarea id="code" readonly rows="3"></textarea>
+</section>
+
+<h3>Varianten <span class="small" id="ver"></span></h3>
+<table><tbody id="list"><tr><td>…</td><td>Liste wird geladen.</td></tr></tbody></table>
+
+<h3>Einrichten</h3>
+<ol>
+<li>Lesezeichenleiste einblenden: <code>Ctrl/Cmd + Shift + B</code> (Chrome, Edge, Firefox) oder in Safari über «Darstellung».</li>
+<li>Den roten Knopf <b>Layout-Labor</b> in die Leiste ziehen. Klappt das nicht: «Lesezeichen-Code kopieren», ein neues Lesezeichen anlegen und den Code als URL einfügen.</li>
+<li><a href="https://www.hochparterre.ch">hochparterre.ch</a> öffnen, ein paar Sekunden warten, dann auf das Lesezeichen klicken.</li>
+<li>Umschalten per Klick oder mit den Tasten 1 bis 9.</li>
+</ol>
+
+<h3>Worauf beim Prüfen achten</h3>
+<ol>
+<li>Welche Variante wirkt am meisten nach Hochparterre? Mit den Zifferntasten direkt gegen das Original vergleichen.</li>
+<li>Findet man die neuesten Artikel noch schnell? Masonry-Varianten verändern die Reihenfolge leicht.</li>
+<li>Stimmen die Anzeigen (Wideboard, Halfpage, Rectangle) in Grösse und Position?</li>
+<li>Breiten testen: Fenster schmaler ziehen, das Layout rechnet sich neu.</li>
+</ol>
+
+<p class="note">Das Lesezeichen lädt bei jedem Klick die aktuelle Fassung von <code>labor.js</code> aus dem GitHub-Repository <a href="https://github.com/hochparterre/hp-layout-labor">hochparterre/hp-layout-labor</a>. Der Code verändert nur die Darstellung der Seite, sendet nichts und speichert nichts.</p>
+<p class="small">Neue Variante ergänzen: siehe README im Repository.</p>
+</main>
+
+<script>
+{
+  // Lade-Lesezeichen: holt labor.js frisch von GitHub Pages, bei Ausfall von jsDelivr
+  const loader = "(()=>{if(window['hp-labor'])return window['hp-labor'].destroy();" +
+    "const u=['https://hochparterre.github.io/hp-layout-labor/labor.js','https://cdn.jsdelivr.net/gh/hochparterre/hp-layout-labor@main/labor.js'];" +
+    "const t=i=>{const s=document.createElement('script');s.src=u[i]+'?t='+Date.now();" +
+    "s.onerror=()=>{s.remove();i+1<u.length?t(i+1):alert('Layout-Labor konnte nicht geladen werden.')};" +
+    "document.head.appendChild(s)};t(0)})()";
+  const href = 'javascript:' + encodeURIComponent(loader);
+  const bm = document.getElementById('bm');
+  const code = document.getElementById('code');
+  bm.href = href;
+  bm.addEventListener('click', e => { e.preventDefault(); alert('Bitte in die Lesezeichenleiste ziehen, nicht anklicken.'); });
+  code.value = href;
+
+  document.getElementById('copy').addEventListener('click', async e => {
+    const b = e.currentTarget, old = b.textContent;
+    try { await navigator.clipboard.writeText(href); b.textContent = 'Kopiert'; }
+    catch { code.focus(); code.select(); b.textContent = 'Markiert: Ctrl/Cmd + C'; }
+    setTimeout(() => b.textContent = old, 2500);
+  });
+
+  // Variantenliste direkt aus labor.js lesen (Katalog-Modus)
+  window.HP_LABOR_CATALOG = (variants, version) => {
+    const list = document.getElementById('list');
+    list.replaceChildren(...variants.map((v, i) => {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td');
+      const b = document.createElement('td');
+      a.textContent = (i < 9 ? (i + 1) + ' ' : '') + v.label;
+      b.textContent = v.desc || '';
+      tr.append(a, b);
+      return tr;
+    }));
+    document.getElementById('ver').textContent = 'Version ' + version;
+  };
+  const s = document.createElement('script');
+  s.src = 'labor.js?t=' + Date.now();
+  s.onerror = () => { document.getElementById('list').innerHTML = '<tr><td>Fehler</td><td>labor.js konnte nicht geladen werden.</td></tr>'; };
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
