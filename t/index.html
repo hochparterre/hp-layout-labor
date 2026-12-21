@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labor-Variante testen</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#555,#aaa);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#f3f3f3,#1d1d1d);--acc:light-dark(#d4001a,#ff4d5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+.teil{font-size:15px;color:var(--mute);margin:0 0 6px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px}
+h2{font-size:18px;margin:36px 0 8px}
+.status{display:inline-block;font-size:13px;font-weight:600;border:2px solid var(--line);padding:2px 10px;margin:0 0 16px}
+.status.verworfen{opacity:.6;text-decoration:line-through}
+p.lead{font-size:18px;max-width:62ch;margin:0 0 8px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 28px}
+.card{border:2px solid var(--line);padding:24px;box-shadow:12px 12px 0 var(--line);margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+a.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;border:2px solid var(--acc)}
+button,a.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:hover,a.btn:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+ol{padding-left:1.3em;margin:16px 0 0}li{margin:4px 0}
+table{border-collapse:collapse;width:100%}
+td{border-top:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
+td:first-child{width:12em;font-weight:600}
+tr.aktiv td{background:var(--soft)}
+@media(max-width:600px){td{display:block;padding:4px 0;border:0}tr{display:block;border-top:1px solid var(--line);padding:8px 0}}
+.small{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main id="app"><p>Wird geladen …</p></main>
+<script>
+{
+  const app = document.getElementById('app');
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+    e.append(...kids.filter(k => k != null));
+    return e;
+  };
+  const STATUS = { entwurf: 'Entwurf', diskussion: 'zur Diskussion', bestellt: 'bestellt', umgesetzt: 'umgesetzt', verworfen: 'verworfen' };
+
+  async function zeige() {
+    let index;
+    try { index = await (await fetch('../index.json?t=' + Date.now())).json(); }
+    catch { app.replaceChildren(el('p', {}, 'Das Verzeichnis des Labors konnte nicht geladen werden.')); return; }
+    const [tk, vk] = location.hash.replace(/^#/, '').split('/');
+    const teil = index.teile.find(t => t.key === tk);
+    const v = teil && teil.varianten.find(x => x.key === vk);
+    if (!teil || !v) {
+      app.replaceChildren(el('h1', {}, 'Variante nicht gefunden'),
+        el('p', {}, `«${tk || ''}/${vk || ''}» gibt es im Labor nicht. `, el('a', { href: '../' }, 'Alle Teile und Varianten')));
+      document.title = 'Variante nicht gefunden';
+      return;
+    }
+    document.title = `${v.titel} · ${teil.titel} · Labor`;
+    const basis = v.basis && teil.varianten.find(x => x.key === v.basis);
+    const copy = el('button', { type: 'button' }, 'Link kopieren');
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); copy.textContent = 'Kopiert'; }
+      catch { copy.textContent = location.href; }
+      setTimeout(() => { copy.textContent = 'Link kopieren'; }, 2000);
+    });
+
+    app.replaceChildren(
+      el('p', { class: 'teil' }, `Layout-Labor · ${teil.titel}`),
+      el('h1', {}, v.titel),
+      el('span', { class: 'status ' + v.status }, STATUS[v.status] || v.status),
+      el('p', { class: 'lead' }, v.beschreibung),
+      el('p', { class: 'meta' }, `Angelegt am ${v.erstellt.split('-').reverse().join('.')} von ${v.von}`,
+        basis ? el('span', {}, ' · baut auf ', el('a', { href: `#${teil.key}/${basis.key}` }, basis.titel), ' auf') : null,
+        v.notiz ? el('span', {}, ' · ' + v.notiz) : null),
+      el('section', { class: 'card' },
+        el('div', { class: 'row' }, el('a', { class: 'go', href: v.livelink, target: '_blank', rel: 'noopener' }, 'Auf hochparterre.ch testen'), copy),
+        el('ol', {},
+          el('li', {}, '«Auf hochparterre.ch testen» öffnet die Seite in einem neuen Tab.'),
+          el('li', {}, 'Dort das Lesezeichen «Layout-Labor» anklicken: Es öffnet genau diese Variante. Mit den Tasten 1–9 zum Original und zurück wechseln.'),
+          el('li', {}, 'Noch kein Lesezeichen? ', el('a', { href: '../' }, 'Hier einrichten'), ' (einmalig, rund eine Minute).'))),
+      el('h2', {}, `Alle Varianten von «${teil.titel}»`),
+      el('table', {}, el('tbody', {}, ...teil.varianten.map(x =>
+        el('tr', { class: x.key === v.key ? 'aktiv' : null },
+          el('td', {}, el('a', { href: `#${teil.key}/${x.key}` }, x.titel)),
+          el('td', {}, el('span', { class: 'small' }, (STATUS[x.status] || x.status) + ' · '), x.beschreibung))))),
+      el('p', { class: 'small' }, `Stand des Labors: ${index.stand}`));
+  }
+  addEventListener('hashchange', zeige);
+  zeige();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "hp-layout-labor",
+  "private": true,
+  "description": "Layout-Labor für hochparterre.ch",
+  "scripts": {
+    "build": "node tools/build.js",
+    "pruefen": "node tools/build.js --pruefen",
+    "rauchtest": "node tools/rauchtest.js"
+  }
+}

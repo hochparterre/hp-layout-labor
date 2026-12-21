@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "stand": "2026-12-21 · aaa8e73",
+  "labor": "https://hochparterre.github.io/hp-layout-labor/labor.js",
+  "installieren": "https://hochparterre.github.io/hp-layout-labor/",
+  "status": [
+    "entwurf",
+    "diskussion",
+    "bestellt",
+    "umgesetzt",
+    "verworfen"
+  ],
+  "teile": [
+    {
+      "key": "raster",
+      "titel": "Startseite: Raster",
+      "beschreibung": "Anordnung der Artikel-Blöcke auf der Startseite.",
+      "seite": "https://www.hochparterre.ch/",
+      "varianten": [
+        {
+          "key": "dicht",
+          "titel": "Dicht",
+          "beschreibung": "Blöcke rutschen in die Lücken unter kürzeren Nachbarn (Masonry). Die Reihenfolge ändert sich leicht.",
+          "status": "diskussion",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "abd81a3d78ad5e32",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/dicht",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/dicht"
+        },
+        {
+          "key": "gleich",
+          "titel": "Gleich hoch",
+          "beschreibung": "Raster bleibt. Blöcke einer Zeile sind gleich hoch, der Lead ist auf drei Zeilen gekürzt.",
+          "status": "diskussion",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": null,
+          "notiz": null,
+          "hash": "eaf741825fd5fffc",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/gleich",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/gleich"
+        },
+        {
+          "key": "luftig",
+          "titel": "Luftig",
+          "beschreibung": "Wie «Dicht», jeder Artikel mit festem Versatz in Breite, Lage und Abstand. Anzeigen bleiben unverändert.",
+          "status": "diskussion",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": "dicht",
+          "notiz": null,
+          "hash": "53bdb813e1fd3b2d",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/luftig",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/luftig"
+        },
+        {
+          "key": "treppe",
+          "titel": "Treppe",
+          "beschreibung": "Wie «Dicht», die Spalten beginnen versetzt. Ordnung mit Bewegung.",
+          "status": "diskussion",
+          "erstellt": "2026-12-21",
+          "von": "Claude, Chat «Hochparterre.ch Skripts»",
+          "basis": "dicht",
+          "notiz": null,
+          "hash": "71b80d87b6b49816",
+          "testlink": "https://hochparterre.github.io/hp-layout-labor/t/#raster/treppe",
+          "livelink": "https://www.hochparterre.ch/#labor=raster/treppe"
+        }
+      ]
+    }
+  ]
+}

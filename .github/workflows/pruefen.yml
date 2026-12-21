@@ -1,0 +1,40 @@
+name: Prüfen
+
+# Bei jedem Pull Request und jedem Push auf main:
+# 1. Regeln (Pflichtfelder, verbotene Befehle, besprochene Varianten unverändert) und ob labor.js/index.json aktuell sind
+# 2. Rauchtest auf der echten Seite von hochparterre.ch mit jeder Variante
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regeln und Bündel
+        run: node tools/build.js --pruefen --basis "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
+
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Rauchtest auf hochparterre.ch
+        run: node tools/rauchtest.js
