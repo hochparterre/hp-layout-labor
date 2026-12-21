@@ -19,11 +19,12 @@ const nur = process.argv[2];
 const BREITEN = [1440, 390];
 const probleme = [];
 
-// Zustand des Ziels: Höhe, Überlappungen, Inline-Styles, eingefügte Elemente
+// Zustand des Ziels: Überlappungen und Reste des Labors. Das Labor setzt Inline-Styles immer mit !important;
+// die Seite selbst verändert sich laufend (Anzeigen, Bilder), darum zählen nur solche Reste, nicht Höhen.
 const messen = ziel => {
   const els = [...document.querySelectorAll(ziel)];
   if (!els.length) return null;
-  let ov = 0, styles = 0, fremd = 0;
+  let ov = 0, rest = 0, fremd = 0;
   for (const g of els) {
     const kinder = [...g.children].filter(c => !c.classList.contains('hp-spacer'));
     const bs = kinder.map(c => c.getBoundingClientRect()).filter(b => b.height > 0 && b.width > 0);
@@ -31,11 +32,12 @@ const messen = ziel => {
       const a = bs[i], b = bs[j];
       if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) ov++;
     }
-    styles += kinder.filter(c => c.getAttribute('style')).length;
+    rest += [g, ...g.querySelectorAll('[style]')].filter(e => /!\s*important/.test(e.getAttribute('style') || '')).length;
     fremd += g.querySelectorAll('.hp-spacer').length;
   }
-  return { h: Math.round(els.reduce((s, g) => s + g.getBoundingClientRect().height, 0)), ov, styles, fremd,
-    css: document.querySelectorAll('style[data-labor]').length };
+  return { ov, rest, fremd,
+    css: document.querySelectorAll('style[data-labor]').length
+      + [...document.querySelectorAll('style')].filter(x => x.textContent.includes('hp-spacer')).length };
 };
 
 // Seite laden, bei Netzwerkfehlern bis zu dreimal (GitHub-Rechner erreichen hochparterre.ch nicht immer beim ersten Mal)
@@ -106,6 +108,47 @@ async function laden(page, url) {
       await page.close();
     }
   }
+  // Kombinationen: Teile derselben Seite zusammen (jede Variante mit jeder), bei 1440 px
+  const zielVon = key => { const m = LABOR.match(new RegExp(`key: '${key}'[\\s\\S]*?ziel: '([^']+)'`)); return m ? m[1] : null; };
+  const seiten = [...new Set(INDEX.teile.map(t => t.seite))];
+  for (const seite of seiten) {
+    const ts = INDEX.teile.filter(t => t.seite === seite && (!nur || t.key === nur || INDEX.teile.some(x => x.key === nur && x.seite === seite)));
+    if (ts.length < 2) continue;
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const laborFehler = [];
+    page.on('console', m => { if (m.type() === 'error' && m.text().includes('Layout-Labor')) laborFehler.push(m.text()); });
+    page.on('dialog', d => { laborFehler.push('Meldung: ' + d.message()); d.dismiss(); });
+    await laden(page, seite);
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => document.querySelectorAll('[class*=klaro],.klaro').forEach(e => e.remove()));
+    const ziele = [...new Set(ts.map(t => zielVon(t.key)).filter(Boolean))];
+    await page.addScriptTag({ content: `window.__messen = ${messen.toString()};` });
+    const v0 = await page.evaluate(zs => zs.map(z => window.__messen(z)), ziele);
+    await page.evaluate(LABOR);
+    await page.waitForTimeout(300);
+    let n = 0;
+    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+      const A = ts[i], B = ts[j];
+      for (const a of A.varianten.filter(x => x.status !== 'verworfen')) for (const b of B.varianten.filter(x => x.status !== 'verworfen')) {
+        // beide Reihenfolgen des Einschaltens zählen: zuerst A, dann B
+        await page.evaluate(([ta, ka, tb, kb]) => { window['hp-labor'].an(ta, ka); window['hp-labor'].an(tb, kb); }, [A.key, a.key, B.key, b.key]);
+        await page.waitForTimeout(700);
+        for (const z of ziele) {
+          const m = await page.evaluate(zz => window.__messen(zz), z);
+          if (m && m.ov) probleme.push(`Kombination ${A.key}/${a.key} + ${B.key}/${b.key}: ${m.ov} überlappende Blöcke`);
+        }
+        n++;
+      }
+    }
+    await page.evaluate(() => window['hp-labor'].destroy());
+    await page.waitForTimeout(400);
+    const v1 = await page.evaluate(zs => zs.map(z => window.__messen(z)), ziele);
+    if (JSON.stringify(v0) !== JSON.stringify(v1)) probleme.push(`Kombinationen auf ${seite}: nach dem Schliessen nicht wie vorher (${JSON.stringify(v0)} → ${JSON.stringify(v1)})`);
+    if (laborFehler.length) probleme.push(`Kombinationen auf ${seite}: ${laborFehler.join('; ')}`);
+    console.log(`Kombinationen auf ${seite}: ${n} geprüft`);
+    await page.close();
+  }
+
   await browser.close();
   if (probleme.length) { console.error('\nRauchtest fehlgeschlagen:\n- ' + probleme.join('\n- ')); process.exit(1); }
   console.log('Rauchtest bestanden.');

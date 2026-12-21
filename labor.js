@@ -1,8 +1,124 @@
 // Erzeugt von tools/build.js – nicht von Hand ändern. Quelle: src/kern.js und teile/.
-// Layout-Labor für hochparterre.ch · Stand 2026-12-21 · aaa8e73
+// Layout-Labor für hochparterre.ch · Stand 2026-12-21 · f57150e
 (() => {
-const META = {"stand":"2026-12-21 · aaa8e73","basis":"https://hochparterre.github.io/hp-layout-labor/"};
+const META = {"stand":"2026-12-21 · f57150e","basis":"https://hochparterre.github.io/hp-layout-labor/"};
 const TEILE = [
+(() => { const t = (() => { const module = { exports: {} }; const exports = module.exports;
+// Teil «dichte»: wie viel auf der Startseite auf einmal zu sehen ist (Spalten, Abstände, Bildhöhe, Text, Aufmacher).
+// Nur CSS und CSS-Variablen der Website (--grid-cols, Bildformat der Teaser). Lässt sich mit dem Teil «raster» kombinieren.
+// Ausgangslage (21.12.2026, 1440 px): 3 Spalten à 432 px, Abstand 40 px, Teaser 495 px hoch (Bild 322 px),
+// Titel 24 px, Lead 16 px; der Aufmacher füllt den ersten Bildschirm, das Raster beginnt bei 968 px.
+module.exports = {
+  key: 'dichte',
+  titel: 'Startseite: Dichte',
+  beschreibung: 'Wie viel auf der Startseite auf einmal zu sehen ist: Spalten, Abstände, Bildhöhe, Text und Aufmacher.',
+  seite: 'https://www.hochparterre.ch/',
+  pfad: '^/$',
+  ziel: '.blog__grid--list',
+};
+
+;return module.exports; })();
+t.varianten = [
+(() => { const module = { exports: {} }; const exports = module.exports;
+module.exports = {
+  key: 'aufmacher-flach',
+  titel: 'Flacher Aufmacher',
+  status: 'entwurf',
+  erstellt: '2026-12-21',
+  von: 'Claude, Chat «Hochparterre.ch Skripts»',
+  beschreibung: 'Der Aufmacher (Slider oben) ist flacher, Bild im Format 1075:400 statt 1075:575. Auf Desktop beginnt das Raster damit im ersten Bildschirm. Das Raster selbst bleibt.',
+  css: `
+    @media (min-width: 768px) {
+      .blog__highlight .articleTeaser .articleTeaser__media { aspect-ratio: 1075 / 400 !important; }
+    }`,
+};
+
+;return module.exports; })(),
+(() => { const module = { exports: {} }; const exports = module.exports;
+module.exports = {
+  key: 'grosszuegig',
+  titel: 'Grosszügig',
+  status: 'entwurf',
+  erstellt: '2026-12-21',
+  von: 'Claude, Chat «Hochparterre.ch Skripts»',
+  beschreibung: 'Weniger dicht als heute: ab Tablet Abstand 64 statt 40 px, auf breiten Bildschirmen höchstens 3 Spalten. Auf dem Handy wie heute. Zum Vergleich in die andere Richtung.',
+  css: `
+    @media (min-width: 768px) { .blog__grid--list { column-gap: 64px !important; row-gap: 64px; } }
+    @media (min-width: 1500px) { .blog__grid--list { --grid-cols: 3 !important; } }`,
+};
+
+;return module.exports; })(),
+(() => { const module = { exports: {} }; const exports = module.exports;
+module.exports = {
+  key: 'kompakt',
+  titel: 'Kompakt',
+  status: 'entwurf',
+  erstellt: '2026-12-21',
+  von: 'Claude, Chat «Hochparterre.ch Skripts»',
+  beschreibung: 'Gleiche Spalten, aber Abstand 24 px, Bilder im Format 16:9 statt rund 4:3 und Lead auf zwei Zeilen. Etwa ein Viertel mehr Teaser auf gleichem Scrollweg.',
+  css: `
+    .blog__grid--list { column-gap: 24px !important; row-gap: 24px; }
+    .blog__grid--list .articleTeaser__media:not(.articleTeaser__media--portrait) { aspect-ratio: 16 / 9 !important; }
+    .blog__grid--list .articleTeaser__teaser { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }`,
+};
+
+;return module.exports; })(),
+(() => { const module = { exports: {} }; const exports = module.exports;
+module.exports = {
+  key: 'nur-titel',
+  titel: 'Nur Titel',
+  status: 'entwurf',
+  erstellt: '2026-12-21',
+  von: 'Claude, Chat «Hochparterre.ch Skripts»',
+  beschreibung: 'Teaser ohne Lead, nur Bild 16:9, Titel und Autorenzeile; ab Tablet Abstand 32 px. Die dichteste Variante, eher Übersicht als Einladung zum Lesen.',
+  css: `
+    @media (min-width: 768px) { .blog__grid--list { column-gap: 32px !important; row-gap: 32px; } }
+    .blog__grid--list .articleTeaser__media:not(.articleTeaser__media--portrait) { aspect-ratio: 16 / 9 !important; }
+    .blog__grid--list .articleTeaser__teaser { display: none !important; }`,
+};
+
+;return module.exports; })(),
+(() => { const module = { exports: {} }; const exports = module.exports;
+module.exports = {
+  key: 'regler',
+  titel: 'Regler',
+  status: 'entwurf',
+  erstellt: '2026-12-21',
+  von: 'Claude, Chat «Hochparterre.ch Skripts»',
+  beschreibung: 'Zum Ausloten: Der Schieber «Stärke» steuert Abstand und Bildhöhe zusammen. 1 = wie heute (Abstand und Bild rund 4:3), kleiner = dichter (bis ein Fünftel des Abstands, flache Bilder), grösser = lockerer (doppelter Abstand, höhere Bilder).',
+  strength: true,
+  css: `
+    .blog__grid--list { column-gap: var(--hp-abstand) !important; row-gap: var(--hp-abstand); }
+    .blog__grid--list .articleTeaser__media:not(.articleTeaser__media--portrait) { aspect-ratio: var(--hp-bild) !important; }`,
+  setup(ctx) {
+    const s = ctx.strength;
+    const hoehe = 0.55 + 0.45 * s; // 1 = heute (263:196)
+    ctx.ziel.forEach(g => {
+      const basis = parseFloat(getComputedStyle(g).getPropertyValue('--gap-s')) || 40; // Abstand der Seite: 40 px, auf dem Handy 24 px
+      ctx.setStyle(g, '--hp-abstand', Math.round(basis * s) + 'px');
+      ctx.setStyle(g, '--hp-bild', '263 / ' + (196 * hoehe).toFixed(1));
+    });
+  },
+};
+
+;return module.exports; })(),
+(() => { const module = { exports: {} }; const exports = module.exports;
+module.exports = {
+  key: 'vier-spalten',
+  titel: 'Vier Spalten',
+  status: 'entwurf',
+  erstellt: '2026-12-21',
+  von: 'Claude, Chat «Hochparterre.ch Skripts»',
+  beschreibung: 'Vier Spalten schon ab 1100 px Fensterbreite (heute ab 1500 px), fünf ab 1500 px; ab Tablet Abstand 32 px. Kleinere Bilder, Schrift bleibt gleich. Auf dem Handy wie heute.',
+  css: `
+    @media (min-width: 768px) { .blog__grid--list { column-gap: 32px !important; row-gap: 32px; } }
+    @media (min-width: 1100px) { .blog__grid--list { --grid-cols: 4 !important; } }
+    @media (min-width: 1500px) { .blog__grid--list { --grid-cols: 5 !important; } }`,
+};
+
+;return module.exports; })()
+];
+return t; })(),
 (() => { const t = (() => { const module = { exports: {} }; const exports = module.exports;
 // Teil «raster»: Anordnung der Artikel-Blöcke auf der Startseite von hochparterre.ch.
 //
@@ -11,6 +127,7 @@ const TEILE = [
 //   stagger: true   Spalten beginnen versetzt (nur mit masonry)
 //   jitter:  true   jeder Artikel mit festem Versatz in Breite, Lage und Abstand (nur mit masonry)
 // Die Stärke (ctx.strength, 0.2–2) wirkt auf stagger und jitter.
+// Abstand zwischen den Blöcken: der Spaltenabstand der Seite (so wirken Varianten anderer Teile, z.B. «dichte», mit).
 module.exports = {
   key: 'raster',
   titel: 'Startseite: Raster',
@@ -94,7 +211,7 @@ module.exports = {
     function an(variante, ctx) {
       if (!variante.masonry) return;
       v = variante; c = ctx;
-      gap = parseFloat(getComputedStyle(grids()[0]).rowGap) || gap;
+      gap = parseFloat(getComputedStyle(grids()[0]).columnGap) || gap;
       style = document.createElement('style');
       style.textContent = CSS;
       document.head.appendChild(style);
@@ -121,7 +238,15 @@ module.exports = {
       v = null;
     }
 
-    return { an, aus };
+    // Ein anderer Teil auf derselben Seite hat umgeschaltet: Abstand neu lesen und neu anordnen
+    function neu() {
+      if (!v) return;
+      gap = parseFloat(getComputedStyle(grids()[0]).columnGap) || gap;
+      offsets.clear();
+      layout();
+    }
+
+    return { an, aus, neu };
   },
 };
 
@@ -269,6 +394,11 @@ function an(teilKey, key, s) {
   const c = ctxFor(t, st);
   if (v.setup) { try { v.setup(c); } catch (e) { fehler(t, v, e); } }
   if (st.motor && v.key !== 'original') { try { st.motor.an(v, c); } catch (e) { fehler(t, v, e); } }
+  // Andere Teile auf dieser Seite benachrichtigen (z.B. Raster neu anordnen, wenn die Dichte wechselt)
+  requestAnimationFrame(() => hier.forEach(x => {
+    const s2 = zustand.get(x.key);
+    if (x.key !== t.key && s2.motor && s2.motor.neu) { try { s2.motor.neu(); } catch (e) { fehler(x, finde(x, s2.v), e); } }
+  }));
   merkeLink(t, v, st);
   render();
 }
