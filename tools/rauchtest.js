@@ -83,6 +83,17 @@ async function laden(page, url) {
           if (!(await page.evaluate(() => location.hash)).includes(`labor=${teil.key}/${v.key}`)) probleme.push(`${wo}: Adresse nicht nachgeführt`);
         }
       }
+      // Ohne Direktlink: der erste Klick auf › zeigt die erste Variante
+      await page.evaluate(() => window['hp-labor'].destroy());
+      await page.evaluate(LABOR);
+      const start = await page.evaluate(tk => {
+        const r = document.getElementById('hp-labor').shadowRoot, s = r.querySelector('select');
+        s.value = tk; s.dispatchEvent(new Event('change'));
+        r.querySelector('.w').click();
+        return r.querySelector('.m button[aria-pressed=true] span').textContent;
+      }, teil.key);
+      const soll1 = teil.varianten.find(x => x.status !== 'verworfen');
+      if (soll1 && start !== soll1.titel) probleme.push(`${teil.key} @${breite}: erster Klick auf › zeigt «${start}» statt «${soll1.titel}»`);
       // Schliessen: alles wie vorher
       await page.evaluate(() => window['hp-labor'].destroy());
       await page.waitForTimeout(400);

@@ -31,6 +31,7 @@ const hier = TEILE.filter(passt);
 if (link) {
   const t = teilVon(link.teil);
   if (!t) { alert(`Layout-Labor: Den Teil «${link.teil}» gibt es nicht (mehr).`); return; }
+  if (link.variante !== 'original' && finde(t, link.variante) === ORIGINAL) { alert(`Layout-Labor: Die Variante «${link.variante}» gibt es bei «${t.titel}» nicht.`); return; }
   if (!passt(t)) { alert(`Layout-Labor: «${t.titel}» gehört auf ${t.seite}`); return; }
 }
 if (!hier.length) {
@@ -75,7 +76,7 @@ function an(teilKey, key, s) {
   if (s != null) st.s = s;
   const v = finde(t, key);
   st.v = v.key;
-  if (v.key !== 'original') st.letzte = v.key;
+  if (v.key !== 'original') { st.letzte = v.key; st.gezeigt = true; }
   if (v.css) {
     st.style = document.createElement('style');
     st.style.dataset.labor = `${t.key}/${v.key}`;
@@ -231,7 +232,14 @@ document.body.appendChild(host);
 const $ = s => root.querySelector(s);
 const sel = $('select');
 
+// Varianten in der Liste und auf den Zifferntasten; eine verworfene nur, wenn sie über einen alten Link offen ist
+const liste = t => {
+  const l = varianten(t), letzte = finde(t, zustand.get(t.key).letzte);
+  return l.includes(letzte) ? l : [...l, letzte];
+};
+
 function render() {
+  const fokusWahl = root.activeElement && root.activeElement.closest('.m'); // die Knöpfe werden ersetzt
   const t = teilVon(aktiv), st = zustand.get(aktiv), v = finde(t, st.v), letzte = finde(t, st.letzte);
   sel.hidden = fokus || hier.length < 2;
   sel.replaceChildren(...hier.map(x => {
@@ -239,9 +247,7 @@ function render() {
     o.value = x.key; o.textContent = x.titel; o.selected = x.key === aktiv;
     return o;
   }));
-  const list = varianten(t);
-  // aktive Variante auch zeigen, wenn sie verworfen ist (z.B. über einen alten Link)
-  if (!list.includes(v)) list.push(v);
+  const list = liste(t);
   $('.m').replaceChildren(...list.map((x, i) => {
     const b = document.createElement('button');
     b.setAttribute('aria-pressed', x.key === st.v);
@@ -252,11 +258,13 @@ function render() {
     b.addEventListener('click', () => an(t.key, x.key));
     return b;
   }));
+  if (fokusWahl) $('.m button[aria-pressed=true]').focus();
   $('.n small').textContent = t.titel;
   $('.n b').textContent = letzte.titel;
   $('.neu').textContent = letzte.titel;
   $('.heute').setAttribute('aria-pressed', v.key === 'original');
   $('.neu').setAttribute('aria-pressed', v.key !== 'original');
+  for (const x of ['.neu', '.c', '.cp']) $(x).hidden = letzte.key === 'original'; // Teil ohne sichtbare Variante
   $('.s').hidden = !v.strength;
   $('input').value = st.s;
   $('.d').textContent = v.beschreibung + (v.von ? ` (${v.von}, ${v.erstellt})` : '');
@@ -270,14 +278,14 @@ function render() {
 }
 
 function blaettern(schritt) {
-  const t = teilVon(aktiv), st = zustand.get(aktiv), list = varianten(t).slice(1);
+  const t = teilVon(aktiv), st = zustand.get(aktiv), list = liste(t).filter(v => v.key !== 'original');
   if (!list.length) return;
+  if (!st.gezeigt) return an(aktiv, st.letzte); // noch nichts gezeigt: mit der ersten beginnen
   const i = list.findIndex(v => v.key === st.letzte);
   an(aktiv, list[i < 0 ? 0 : (i + schritt + list.length) % list.length].key);
 }
 
-async function kopieren(b, text) {
-  const alt = b.textContent;
+async function kopieren(b, text, alt) {
   try { await navigator.clipboard.writeText(text); } catch { prompt('Kopieren:', text); return; }
   b.textContent = 'Kopiert';
   setTimeout(() => { b.textContent = alt; }, 2000);
@@ -294,14 +302,14 @@ $('.heute').addEventListener('click', () => an(aktiv, 'original'));
 $('.neu').addEventListener('click', () => an(aktiv, zustand.get(aktiv).letzte));
 $('.x').addEventListener('click', () => destroy());
 $('.alle').addEventListener('click', () => { fokus = false; render(); });
-$('.ck').addEventListener('click', e => kopieren(e.currentTarget, $('pre').textContent));
-$('.cp').addEventListener('click', e => { const t = teilVon(aktiv); kopieren(e.currentTarget, testlink(t, finde(t, zustand.get(aktiv).letzte))); });
+$('.ck').addEventListener('click', e => kopieren(e.currentTarget, $('pre').textContent, 'Code kopieren'));
+$('.cp').addEventListener('click', e => { const t = teilVon(aktiv); kopieren(e.currentTarget, testlink(t, finde(t, zustand.get(aktiv).letzte)), 'Link für DX'); });
 
 const onKey = e => {
-  if (e.key === 'Escape' && offen) { offen = null; render(); return; }
+  if (e.key === 'Escape' && offen) { const k = $(offen === 'wahl' ? '.n' : '.c'); offen = null; render(); k.focus(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
   if (!/^[1-9]$/.test(e.key)) return;
-  const x = varianten(teilVon(aktiv))[+e.key - 1];
+  const x = liste(teilVon(aktiv))[+e.key - 1];
   if (x) an(aktiv, x.key);
 };
 addEventListener('keydown', onKey);
