@@ -4,9 +4,9 @@ Das Layout-Labor zeigt Varianten von Teilen der Website hochparterre.ch, nur im 
 
 ## Aufbau
 
-- `teile/<teil>/teil.js`: ein Teil der Website (z.B. `raster` = Startseite, Anordnung der Blöcke). Felder: `key` (= Ordnername), `titel`, `beschreibung`, `seite` (eine Adresse auf https://www.hochparterre.ch/), `pfad` (regulärer Ausdruck auf den Pfad), `ziel` (CSS-Selektor, der auf der Seite vorkommen muss), optional `motor()` für Verhalten, das mehrere Varianten teilen.
+- `teile/<teil>/teil.js`: ein Teil der Website (z.B. `raster` = Startseite, Anordnung der Blöcke). Felder: `key` (= Ordnername), `titel`, `beschreibung`, `seite` (eine Adresse auf https://www.hochparterre.ch/), `pfad` (regulärer Ausdruck auf den Pfad), `ziel` (CSS-Selektor, der auf der Seite vorkommen muss), optional `motor()` für Verhalten, das mehrere Varianten teilen, `kachel` (Variante, die die Kachel in der Übersicht zeigt; sonst die erste), `rahmen` (Selektor der Fläche, die beim Öffnen umrahmt wird; sonst `ziel`) und `bloecke` (Selektor der Blöcke für das Schema der Kachel; sonst die Kinder von `ziel`).
 - `teile/<teil>/<variante>.js`: eine Variante. Pflicht: `key` (= Dateiname), `titel`, `beschreibung`, `status`, `erstellt` (JJJJ-MM-TT), `von`. Wirkung: `css` (Text), `setup(ctx)`, `teardown(ctx)`, Schalter des Motors (bei `raster`: `masonry`, `stagger`, `jitter`, `strength`). Optional `basis` (Variante, auf der sie aufbaut) und `notiz`.
-- `src/kern.js`: Bedienfeld, Direktlinks, Ein- und Ausschalten. Für alle Teile gleich; für eine neue Variante nie ändern.
+- `src/kern.js`: Leiste, Rahmen, Direktlinks, Ein- und Ausschalten. Für alle Teile gleich; für eine neue Variante nie ändern.
 - `labor.js` und `index.json` sind **erzeugt** (`node tools/build.js`). Nie von Hand ändern, immer mitcommitten.
 - `index.json` ist das Verzeichnis für DX: alle Teile und Varianten mit Status, Testlink und Livelink.
 - `auslieferung/`: öffentliche Seiten der verschlüsselten Auslieferung (Übersicht, Seite einer Variante, `labor-web.js` mit dem Lesezeichen). Enthalten selbst keine Inhalte.
@@ -41,7 +41,7 @@ Inhalte und Texte der Website nicht verändern (keine erfundenen Titel, Zahlen o
 3. `node tools/build.js` (erzeugt `labor.js` und `index.json`, prüft die Regeln).
 4. `node tools/rauchtest.js <teil>` (braucht Playwright und Zugang zu www.hochparterre.ch): keine Überlappungen, kein Fehler, nach dem Schliessen alles wie vorher. Wenn möglich die Variante zusätzlich ansehen (Screenshot bei 1440 und 390 px).
 5. Pull Request mit Link (`https://hochparterre.github.io/hp-labor/t/#<teil>/<variante>`, **ohne** Schlüssel; nach dem Zusammenführen öffnet er mit dem Passwort) und kurzer Begründung: was die Variante zeigt, wie sie wirkt (nur CSS, oder JavaScript mit `setup`, oder neuer Motor). Die Prüfung in GitHub Actions muss grün sein. Zusammenführen von Hand durch eine Person.
-6. Soll die Variante in DX besprochen werden: Status in einem eigenen kleinen Pull Request auf `diskussion` setzen. Den Link mit Schlüssel holt eine Person aus dem Bedienfeld («Link für DX kopieren») oder von der Seite der Variante und setzt ihn in die Meldung.
+6. Soll die Variante in DX besprochen werden: Status in einem eigenen kleinen Pull Request auf `diskussion` setzen. Den Link mit Schlüssel holt eine Person aus der Leiste («Link für DX») oder von der Seite der Variante und setzt ihn in die Meldung.
 
 **Passwort und Schlüssel** gehören nie in Dateien, Commits, Pull Requests oder Chat-Nachrichten. Das Passwort liegt nur als Secret `LABOR_PASSWORT` in GitHub; Links mit Schlüssel stehen nur in DX und Jira.
 

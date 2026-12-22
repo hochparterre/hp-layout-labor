@@ -107,6 +107,8 @@ for (const ordner of fs.readdirSync(teileDir).sort()) {
   for (const x of varianten) {
     if (x.v.basis && !varianten.some(y => y.v.key === x.v.basis)) fail(rel(x.datei), `basis «${x.v.basis}» gibt es in diesem Teil nicht`);
   }
+  for (const f of ['rahmen', 'bloecke']) if (t[f] != null && typeof t[f] !== 'string') fail(wo, `${f} muss ein CSS-Selektor sein`);
+  if (t.kachel != null && !varianten.some(y => y.v.key === t.kachel && y.v.status !== 'verworfen')) fail(wo, `kachel «${t.kachel}» ist keine Variante dieses Teils (oder verworfen)`);
   // Reihenfolge: nach Datum, dann Name
   varianten.sort((a, b) => (a.v.erstellt || '').localeCompare(b.v.erstellt || '') || a.v.key.localeCompare(b.v.key));
   teile.push({ ordner, teilDatei, teilSrc, t, varianten });
@@ -173,6 +175,8 @@ const index = {
     beschreibung: x.t.beschreibung,
     seite: x.t.seite,
     ziel: x.t.ziel || null,
+    bloecke: x.t.bloecke || (x.t.ziel ? x.t.ziel.split(',').map(z => z.trim() + ' > *').join(', ') : null),
+    kachel: x.t.kachel || (x.varianten.find(y => y.v.status !== 'verworfen') || { v: {} }).v.key || null,
     motor: x.t.motor ? String(x.t.motor) : null,
     varianten: x.varianten.map(({ v, hash: h }) => ({
       key: v.key,
