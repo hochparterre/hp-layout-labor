@@ -21,7 +21,7 @@ const bilder = arg('--bilder');
 const passwort = process.env.LABOR_PASSWORT;
 
 if (!ziel) { console.error('Zielordner fehlt.'); process.exit(1); }
-if (!passwort || passwort.length < 16) { console.error('LABOR_PASSWORT fehlt oder ist kürzer als 16 Zeichen.'); process.exit(1); }
+if (!passwort || passwort.length < 12) { console.error('LABOR_PASSWORT fehlt oder ist kürzer als 12 Zeichen.'); process.exit(1); }
 
 const index = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.json'), 'utf8'));
 const labor = fs.readFileSync(path.join(ROOT, 'labor.js'));
