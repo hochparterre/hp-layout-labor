@@ -1,21 +1,29 @@
 # hp-layout-labor
 
-Layout-Labor für hochparterre.ch: Varianten von Teilen der Website, die sich auf der echten Seite ausprobieren lassen. Ein Lesezeichen öffnet ein Bedienfeld, das nur im Browser der Person wirkt, die es anklickt. Die Website selbst wird nicht verändert.
+Layout-Labor für hochparterre.ch: Varianten von Teilen der Website, die sich auf der echten Seite ausprobieren lassen. Ein Lesezeichen öffnet unten auf der Seite eine Leiste, die nur im Browser der Person wirkt, die es anklickt. Die Website selbst wird nicht verändert.
 
 Dieses Repository ist die **Quelle** (privat): Varianten, Prüfung, Pull Requests. Ausgeliefert wird **verschlüsselt** über das öffentliche Repository [hochparterre/hp-labor](https://github.com/hochparterre/hp-labor) (GitHub Pages).
 
 - **Übersicht und Lesezeichen:** https://hochparterre.github.io/hp-labor/ (Passwort)
-- **Link zu einer Variante** (für Meldungen in DX und Jira): `https://hochparterre.github.io/hp-labor/t/#<teil>/<variante>&v=<fassung>&k=<schlüssel>`. Mit Schlüssel braucht es kein Passwort. «Link für DX kopieren» im Bedienfeld und «Link kopieren» auf der Seite der Variante geben ihn fertig.
+- **Link zu einer Variante** (für Meldungen in DX und Jira): `https://hochparterre.github.io/hp-labor/t/#<teil>/<variante>&v=<fassung>&k=<schlüssel>`. Mit Schlüssel braucht es kein Passwort. «Link für DX» in der Leiste und «Link kopieren» auf der Seite der Variante geben ihn fertig.
 - **Varianten anlegen:** Regeln für Agenten und Menschen in [CLAUDE.md](CLAUDE.md)
 
 ## So funktioniert es
 
 1. Varianten entstehen hier über Pull Requests. Die Prüfung (GitHub Actions «Prüfen») muss grün sein; zusammengeführt wird von Hand.
-2. Nach grüner Prüfung auf `main` macht GitHub Actions Vorschaubilder jeder Variante (Desktop und Handy, mit echten Bildern und Anzeigen), verschlüsselt Bündel, Verzeichnis und Bilder und legt sie als neue **Fassung** in hp-labor ab. Was die Prüfung nicht besteht, wird nicht ausgeliefert.
+2. Nach grüner Prüfung auf `main` macht GitHub Actions eine Kachel jeder Variante (Schema aus den gemessenen Blöcken der Seite) und bis zur Umstellung von DX auch noch Bildschirmfotos (Desktop und Handy), verschlüsselt Bündel, Verzeichnis und Bilder und legt sie als neue **Fassung** in hp-labor ab. Was die Prüfung nicht besteht, wird nicht ausgeliefert.
 3. Jede Fassung bleibt unter `v/<fassung>/` erhalten. Links tragen die Fassung, in der sie kopiert wurden; sie zeigen weiterhin, was besprochen wurde, auch wenn die Variante hier später gelöscht wird.
 4. Das Lesezeichen läuft nur auf hochparterre.ch. Es nimmt Fassung und Schlüssel aus einem Link (und entfernt sie sofort aus der Adresse) oder fragt einmal je Tab nach dem Passwort, entschlüsselt das Labor im Browser und startet es.
 
 Öffentlich in hp-labor sind nur: die Seiten ohne Inhalte, die Fassungsnummern mit Datum und das Verfahren. Teile, Varianten, Code und Bilder sind verschlüsselt; auch die Namen der Bilddateien verraten nichts.
+
+## Bedienung
+
+Entscheid Michael Volken, 22.12.2026: Die Vorschau zeigt nur ungefähr, worum es geht; beurteilt wird live auf der Seite.
+
+- **Übersicht:** eine Kachel pro Änderung (Teil). «Live testen» öffnet die Seite; das Lesezeichen springt dort zum Bauteil und zeigt drei Sekunden lang mit einem Rahmen, wo es wirkt.
+- **Leiste:** ‹ › blättert durch die Varianten, «Heute» vergleicht an derselben Stelle der Seite, ein Klick auf den Namen zeigt alle Varianten. «Code» zeigt den Code zum Kopieren, «Link für DX» kopiert den Link mit Schlüssel. Auf schmalen Fenstern bleiben Blättern, Vergleichen und Schliessen.
+- **Ältere Links** öffnen die Fassung, in der sie kopiert wurden, also auch deren Bedienfeld.
 
 ## Verschlüsselung
 

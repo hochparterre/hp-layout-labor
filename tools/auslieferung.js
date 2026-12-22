@@ -5,7 +5,7 @@
 //
 // Im Ziel entstehen:
 //   v/<fassung>/labor.enc, index.enc, bilder/<hash>.enc   verschlüsselt, unveränderlich (Archiv); der Name des
-//   Bildes ist ein Hash aus Schlüssel und <teil>__<variante>__<breite>, damit er nichts verrät
+//   Bildes ist ein Hash aus Schlüssel und <teil>__<variante>__<breite oder «kachel»>, damit er nichts verrät
 //   aktuell.json, fassungen.json                                                öffentlich: nur Fassung, Datum, Salz
 //   index.html, t/index.html, labor-web.js, .nojekyll                           öffentliche Seiten (ohne Inhalte)
 // Bestehende Fassungen bleiben, auch wenn ihre Varianten in der Quelle gelöscht sind; Links aus DX und Jira tragen die Fassung.
@@ -41,7 +41,7 @@ if (!fs.existsSync(path.join(ziel, vdir, 'labor.enc'))) {
   schreibe(`${vdir}/index.enc`, K.verschluesseln(key, Buffer.from(JSON.stringify(index))));
   let n = 0;
   if (bilder && fs.existsSync(bilder)) {
-    for (const f of fs.readdirSync(bilder).filter(x => /^[a-z0-9-]+__[a-z0-9-]+__\d+\.jpg$/.test(x))) {
+    for (const f of fs.readdirSync(bilder).filter(x => /^[a-z0-9-]+__[a-z0-9-]+__(\d+|kachel)\.jpg$/.test(x))) {
       schreibe(`${vdir}/bilder/${K.bildname(key, f.replace(/\.jpg$/, ''))}.enc`, K.verschluesseln(key, fs.readFileSync(path.join(bilder, f))));
       n++;
     }

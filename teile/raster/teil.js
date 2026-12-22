@@ -13,6 +13,7 @@ module.exports = {
   seite: 'https://www.hochparterre.ch/',
   pfad: '^/$',
   ziel: '.blog__grid--list',
+  kachel: 'luftig',
 
   motor() {
     const UNIT = 4;                 // Rasterhöhe in px für Masonry

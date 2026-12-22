@@ -9,4 +9,7 @@ module.exports = {
   seite: 'https://www.hochparterre.ch/',
   pfad: '^/$',
   ziel: '.blog__grid--list',
+  rahmen: '.blog__highlight, .blog__grid--list',
+  bloecke: '.blog__highlight, .blog__grid--list > *',
+  kachel: 'vier-spalten',
 };
