@@ -1,7 +1,7 @@
 // Erzeugt von tools/build.js – nicht von Hand ändern. Quelle: src/kern.js und teile/.
-// Layout-Labor für hochparterre.ch · Stand 2026-12-21 · 64768c0
+// Layout-Labor für hochparterre.ch · Stand 2026-12-21 · 3bf58d9
 (() => {
-const META = {"stand":"2026-12-21 · 64768c0","fassung":"64768c0","basis":"https://hochparterre.github.io/hp-labor/"};
+const META = {"stand":"2026-12-21 · 3bf58d9","fassung":"3bf58d9","basis":"https://hochparterre.github.io/hp-labor/"};
 const TEILE = [
 (() => { const t = (() => { const module = { exports: {} }; const exports = module.exports;
 // Teil «dichte»: wie viel auf der Startseite auf einmal zu sehen ist (Spalten, Abstände, Bildhöhe, Text, Aufmacher).
@@ -15,6 +15,9 @@ module.exports = {
   seite: 'https://www.hochparterre.ch/',
   pfad: '^/$',
   ziel: '.blog__grid--list',
+  rahmen: '.blog__highlight, .blog__grid--list',
+  bloecke: '.blog__highlight, .blog__grid--list > *',
+  kachel: 'vier-spalten',
 };
 
 ;return module.exports; })();
@@ -135,6 +138,7 @@ module.exports = {
   seite: 'https://www.hochparterre.ch/',
   pfad: '^/$',
   ziel: '.blog__grid--list',
+  kachel: 'luftig',
 
   motor() {
     const UNIT = 4;                 // Rasterhöhe in px für Masonry
@@ -327,7 +331,7 @@ const ort = location.hostname;
 if (!/(^|\.)hochparterre\.ch$/.test(ort) || /^dx\./.test(ort)) { alert('Das Layout-Labor läuft nur auf hochparterre.ch.'); return; }
 if (window[ID]) { window[ID].destroy(); return; }
 
-const ORIGINAL = { key: 'original', titel: 'Original', beschreibung: 'So, wie die Seite heute ist.', status: '' };
+const ORIGINAL = { key: 'original', titel: 'Heute', beschreibung: 'So, wie die Seite heute ist.', status: '' };
 const varianten = t => [ORIGINAL, ...t.varianten.filter(v => v.status !== 'verworfen')];
 const finde = (t, key) => t.varianten.find(v => v.key === key) || ORIGINAL;
 const teilVon = key => TEILE.find(t => t.key === key);
@@ -346,6 +350,7 @@ const hier = TEILE.filter(passt);
 if (link) {
   const t = teilVon(link.teil);
   if (!t) { alert(`Layout-Labor: Den Teil «${link.teil}» gibt es nicht (mehr).`); return; }
+  if (link.variante !== 'original' && finde(t, link.variante) === ORIGINAL) { alert(`Layout-Labor: Die Variante «${link.variante}» gibt es bei «${t.titel}» nicht.`); return; }
   if (!passt(t)) { alert(`Layout-Labor: «${t.titel}» gehört auf ${t.seite}`); return; }
 }
 if (!hier.length) {
@@ -355,7 +360,7 @@ if (!hier.length) {
 
 // Zustand je Teil: aktive Variante, Stärke, eigenes CSS, gesetzte Inline-Styles, Motor
 const zustand = new Map(hier.map(t => [t.key, {
-  v: 'original', s: 1, style: null, touched: new Map(), motor: t.motor ? t.motor() : null,
+  v: 'original', letzte: (varianten(t)[1] || ORIGINAL).key, s: 1, style: null, touched: new Map(), motor: t.motor ? t.motor() : null,
 }]));
 
 const ctxFor = (t, st) => ({
@@ -384,10 +389,13 @@ function aus(t) {
 function an(teilKey, key, s) {
   const t = teilVon(teilKey), st = zustand.get(teilKey);
   if (!st) return;
+  // Wer mitten im Teil steht, soll beim Umschalten an derselben Stelle bleiben
+  const anker = t.ziel && document.querySelector(t.ziel), oben = anker ? anker.getBoundingClientRect().top : 0;
   aus(t);
   if (s != null) st.s = s;
   const v = finde(t, key);
   st.v = v.key;
+  if (v.key !== 'original') { st.letzte = v.key; st.gezeigt = true; }
   if (v.css) {
     st.style = document.createElement('style');
     st.style.dataset.labor = `${t.key}/${v.key}`;
@@ -402,6 +410,7 @@ function an(teilKey, key, s) {
     const s2 = zustand.get(x.key);
     if (x.key !== t.key && s2.motor && s2.motor.neu) { try { s2.motor.neu(); } catch (e) { fehler(x, finde(x, s2.v), e); } }
   }));
+  if (anker && oben < 0) scrollBy({ top: anker.getBoundingClientRect().top - oben, behavior: 'instant' });
   merkeLink(t, v, st);
   render();
 }
@@ -413,58 +422,128 @@ function merkeLink(t, v, st) {
   history.replaceState(null, '', location.pathname + location.search + (neu ? '#' + neu : ''));
 }
 
-// Bedienfeld (Shadow DOM, damit das Seiten-CSS nicht hineinwirkt)
-let aktiv = link ? link.teil : hier[0].key;  // Teil, der im Bedienfeld gezeigt wird
+// Rahmen: zeigt kurz, wo auf der Seite der Teil wirkt
+let rahmen = null, rahmenTakt = 0;
+function rahmenWeg() { clearInterval(rahmenTakt); if (rahmen) rahmen.remove(); rahmen = null; }
+function zeigeRahmen(t, hin) {
+  rahmenWeg();
+  const flaeche = () => {
+    const rs = [...document.querySelectorAll(t.rahmen || t.ziel || 'main')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+    if (!rs.length) return null;
+    const l = Math.max(4, Math.min(...rs.map(r => r.left)) - 10), o = Math.min(...rs.map(r => r.top)) - 10;
+    return { l, o, b: Math.min(document.documentElement.clientWidth - 4, Math.max(...rs.map(r => r.right)) + 10) - l, h: Math.max(...rs.map(r => r.bottom)) + 10 - o };
+  };
+  const f = flaeche();
+  if (!f) return;
+  if (hin) scrollBy({ top: f.o - 90, behavior: 'instant' }); // 90 px: Kopfzeile der Website
+  rahmen = document.createElement('div');
+  rahmen.id = ID + '-rahmen';
+  const schild = document.createElement('span');
+  schild.textContent = 'Hier wirkt das Bauteil';
+  schild.style.cssText = 'position:absolute;top:-3px;left:-3px;background:#d4001a;color:#fff;font:600 13px/1.3 system-ui,sans-serif;padding:4px 8px';
+  rahmen.append(schild);
+  document.documentElement.appendChild(rahmen);
+  // «fixed» und laufend nachgeführt: verlängert die Seite nicht und folgt dem Scrollen
+  const setzen = () => {
+    const g = flaeche();
+    if (!g || !rahmen) return;
+    rahmen.style.cssText = `position:fixed;z-index:2147483646;pointer-events:none;box-sizing:border-box;border:3px dashed #d4001a;left:${g.l}px;top:${g.o}px;width:${g.b}px;height:${g.h}px`;
+  };
+  setzen();
+  const ende = Date.now() + 3000;
+  rahmenTakt = setInterval(() => { if (Date.now() > ende) rahmenWeg(); else setzen(); }, 30);
+}
+
+// Code der Variante, zum Kopieren für die Umsetzung
+function codeText(t, v) {
+  // Einrückung aus der Datei wegnehmen: bei CSS die der ersten Zeile, bei Funktionen die der letzten (schliessende Klammer)
+  const ein = x => {
+    const z = String(x).replace(/^\n/, '').trimEnd().split('\n');
+    const n = (typeof x === 'function' ? z[z.length - 1] : z[0]).match(/^ */)[0].length;
+    return z.map(y => y.slice(Math.min(n, y.match(/^ */)[0].length))).join('\n');
+  };
+  const schalter = ['masonry', 'stagger', 'jitter', 'strength'].filter(f => v[f]);
+  return [`/* Layout-Labor · ${t.titel} · ${v.titel} (Fassung ${META.fassung})\n   ${v.beschreibung} */`,
+    v.css && `/* CSS */\n${ein(v.css)}`,
+    v.setup && `/* JavaScript beim Einschalten (setup) */\n${ein(v.setup)}`,
+    v.teardown && `/* JavaScript beim Ausschalten (teardown) */\n${ein(v.teardown)}`,
+    schalter.length && t.motor && `/* Verhalten «${schalter.join(', ')}» aus dem Motor des Teils: Vorlage für die Umsetzung, kein fertiger Code */\n${ein(t.motor)}`,
+  ].filter(Boolean).join('\n\n') + '\n';
+}
+
+// Leiste unten auf der Seite (Shadow DOM, damit das Seiten-CSS nicht hineinwirkt)
+let aktiv = link ? link.teil : hier[0].key;  // Teil, der in der Leiste gezeigt wird
 let fokus = !!link;                          // nur den verlinkten Teil zeigen
+let offen = null;                            // geöffnetes Fach: 'wahl', 'code' oder keines
 
 const host = document.createElement('div');
 host.id = ID;
-host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;';
+host.style.cssText = 'position:fixed;left:0;right:0;bottom:16px;z-index:2147483647;pointer-events:none;';
 const root = host.attachShadow({ mode: 'open' });
 root.innerHTML = `
   <style>
     *{box-sizing:border-box}
-    .p{width:300px;background:#fff;color:#111;border:2px solid #111;box-shadow:8px 8px 0 #111;
-       font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-    .h{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:2px solid #111}
-    .h b{flex:1;font-size:15px}
-    .h button{width:32px;height:32px;border:0;background:#111;color:#fff;font-size:18px;line-height:1;cursor:pointer}
-    .b{padding:10px 12px 12px}
-    select{width:100%;font:inherit;min-height:34px;margin-bottom:8px;border:1px solid #111;background:#fff;color:#111}
-    .teil{font-weight:600;margin:0 0 6px}
-    .m{display:flex;flex-direction:column;gap:2px;max-height:45vh;overflow:auto}
-    .m button{display:flex;gap:8px;align-items:center;text-align:left;width:100%;min-height:34px;padding:4px 8px;
-       border:1px solid transparent;background:none;color:#111;font:inherit;cursor:pointer}
+    .p{width:fit-content;max-width:calc(100vw - 32px);margin:0 auto;color:#111;font:15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
+    .fach,.l{pointer-events:auto;background:#fff;border:2px solid #111;box-shadow:6px 6px 0 #111}
+    button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer}
+    .l{display:flex;flex-wrap:wrap;align-items:stretch}
+    .l>*{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;border-right:1px solid #ccc}
+    .l>.x{border-right:0}
+    .l>button:hover{background:#f0f0f0}
+    .v,.w,.x{font-size:22px}
+    .l>.n{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;width:170px;text-align:left}
+    .n small{font-size:12px;color:#666}
+    .n b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .n b::after{content:" ▴";font-weight:400;color:#666}
+    .l>.g{gap:0;padding:6px 10px}
+    .g button{min-height:38px;padding:0 14px;border:1px solid #111;white-space:nowrap}
+    .g button+button{border-left:0}
+    .g button[aria-pressed=true]{background:#111;color:#fff;font-weight:600}
+    input{width:110px;accent-color:#111}
+    .fach{margin-bottom:10px;padding:12px;max-height:55vh;overflow:auto}
+    .wahl{width:min(420px,100%)}
+    select{width:100%;font:inherit;min-height:38px;margin-bottom:8px;border:1px solid #111;background:#fff;color:#111}
+    .m{display:flex;flex-direction:column;gap:2px}
+    .m button{display:flex;gap:8px;align-items:center;text-align:left;width:100%;min-height:38px;padding:4px 8px;border:1px solid transparent}
     .m button:hover{border-color:#111}
     .m button[aria-pressed=true]{background:#111;color:#fff}
     .m kbd{font:12px ui-monospace,monospace;opacity:.6;width:1em;flex:none}
     .m span{flex:1}
-    .m small{font-size:11px;opacity:.7}
-    label{display:flex;align-items:center;gap:8px;margin-top:10px}
-    label[hidden],[hidden]{display:none!important}
-    input{flex:1;accent-color:#111}
-    .d{margin:10px 0 0;color:#444;font-size:13px}
-    .a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-    .a button{font:inherit;font-size:12px;min-height:30px;padding:0 10px;border:1px solid #111;background:#fff;color:#111;cursor:pointer}
-    .k{margin:8px 0 0;color:#777;font-size:12px}
-    button:focus-visible,select:focus-visible{outline:3px solid #d4001a;outline-offset:1px}
-    .min .b{display:none}
+    .m small{font-size:12px;opacity:.7}
+    .d{margin:10px 0 0;color:#444;font-size:14px}
+    .k{margin:8px 0 0;color:#666;font-size:12px}
+    .alle{margin-top:10px;min-height:34px;padding:0 10px;border:1px solid #111}
+    .code{width:100%}
+    .code button{min-height:38px;padding:0 14px;background:#111;color:#fff;font-weight:600}
+    pre{margin:10px 0 0;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    [hidden]{display:none!important}
+    :focus-visible{outline:3px solid #d4001a;outline-offset:1px}
+    @media(max-width:900px){.l>.s{display:none}}
+    @media(max-width:760px){
+      .p{width:auto}
+      .l>.n{flex:1;width:auto;order:-2;min-width:0}.l>.v{order:-1}
+      .l>.s,.l>.c,.l>.cp{display:none}
+      .l>.g{width:100%;order:1;border-right:0;border-top:1px solid #ccc}.g button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    }
   </style>
-  <div class="p">
-    <div class="h"><b>Layout-Labor</b>
-      <button class="t" title="Einklappen" aria-label="Einklappen">–</button>
-      <button class="x" title="Schliessen und Original herstellen" aria-label="Schliessen">×</button></div>
-    <div class="b">
-      <select aria-label="Teil"></select>
-      <p class="teil"></p>
+  <div class="p" role="region" aria-label="Layout-Labor">
+    <div class="fach wahl" hidden>
+      <select aria-label="Änderung"></select>
       <div class="m"></div>
-      <label class="s">Stärke <input type="range" min="0.2" max="2" step="0.1" value="1"></label>
       <p class="d"></p>
-      <div class="a">
-        <button class="cp" title="Testlink dieser Variante kopieren, z.B. für eine Meldung in DX">Link für DX kopieren</button>
-        <button class="alle" hidden>Alle Teile</button>
-      </div>
+      <button class="alle" hidden>Alle Änderungen dieser Seite</button>
       <p class="k"></p>
+    </div>
+    <div class="fach code" hidden><button class="ck">Code kopieren</button><pre></pre></div>
+    <div class="l">
+      <button class="v" title="Vorherige Variante" aria-label="Vorherige Variante">‹</button>
+      <button class="n" title="Alle Varianten zeigen" aria-expanded="false"><small></small><b></b></button>
+      <button class="w" title="Nächste Variante" aria-label="Nächste Variante">›</button>
+      <div class="g" role="group" aria-label="Vergleichen"><button class="heute">Heute</button><button class="neu"></button></div>
+      <label class="s">Stärke <input type="range" min="0.2" max="2" step="0.1" value="1"></label>
+      <button class="c" title="Code dieser Variante zeigen" aria-expanded="false">Code</button>
+      <button class="cp" title="Link dieser Variante kopieren, z.B. für eine Meldung in DX">Link für DX</button>
+      <button class="x" title="Schliessen und Original herstellen" aria-label="Schliessen">×</button>
     </div>
   </div>`;
 document.body.appendChild(host);
@@ -472,20 +551,22 @@ document.body.appendChild(host);
 const $ = s => root.querySelector(s);
 const sel = $('select');
 
+// Varianten in der Liste und auf den Zifferntasten; eine verworfene nur, wenn sie über einen alten Link offen ist
+const liste = t => {
+  const l = varianten(t), letzte = finde(t, zustand.get(t.key).letzte);
+  return l.includes(letzte) ? l : [...l, letzte];
+};
+
 function render() {
-  const t = teilVon(aktiv), st = zustand.get(aktiv), v = finde(t, st.v);
-  const zeigeWahl = !fokus && hier.length > 1;
-  sel.hidden = !zeigeWahl;
-  $('.teil').hidden = zeigeWahl;
-  $('.teil').textContent = t.titel;
+  const fokusWahl = root.activeElement && root.activeElement.closest('.m'); // die Knöpfe werden ersetzt
+  const t = teilVon(aktiv), st = zustand.get(aktiv), v = finde(t, st.v), letzte = finde(t, st.letzte);
+  sel.hidden = fokus || hier.length < 2;
   sel.replaceChildren(...hier.map(x => {
     const o = document.createElement('option');
     o.value = x.key; o.textContent = x.titel; o.selected = x.key === aktiv;
     return o;
   }));
-  const list = varianten(t);
-  // aktive Variante auch zeigen, wenn sie verworfen ist (z.B. über einen alten Link)
-  if (!list.includes(v)) list.push(v);
+  const list = liste(t);
   $('.m').replaceChildren(...list.map((x, i) => {
     const b = document.createElement('button');
     b.setAttribute('aria-pressed', x.key === st.v);
@@ -496,35 +577,64 @@ function render() {
     b.addEventListener('click', () => an(t.key, x.key));
     return b;
   }));
+  if (fokusWahl) $('.m button[aria-pressed=true]').focus();
+  $('.n small').textContent = t.titel;
+  $('.n b').textContent = letzte.titel;
+  $('.neu').textContent = letzte.titel;
+  $('.heute').setAttribute('aria-pressed', v.key === 'original');
+  $('.neu').setAttribute('aria-pressed', v.key !== 'original');
+  for (const x of ['.neu', '.c', '.cp']) $(x).hidden = letzte.key === 'original'; // Teil ohne sichtbare Variante
   $('.s').hidden = !v.strength;
   $('input').value = st.s;
   $('.d').textContent = v.beschreibung + (v.von ? ` (${v.von}, ${v.erstellt})` : '');
-  $('.cp').hidden = v.key === 'original';
   $('.alle').hidden = !fokus || hier.length < 2;
   $('.k').textContent = `Tasten 1–${Math.min(list.length, 9)} · Fassung ${META.fassung}`;
+  $('pre').textContent = codeText(t, letzte);
+  for (const [fach, knopf] of [['wahl', '.n'], ['code', '.c']]) {
+    $('.' + fach).hidden = offen !== fach;
+    $(knopf).setAttribute('aria-expanded', offen === fach);
+  }
 }
 
-sel.addEventListener('change', () => { aktiv = sel.value; render(); });
+function blaettern(schritt) {
+  const t = teilVon(aktiv), st = zustand.get(aktiv), list = liste(t).filter(v => v.key !== 'original');
+  if (!list.length) return;
+  if (!st.gezeigt) return an(aktiv, st.letzte); // noch nichts gezeigt: mit der ersten beginnen
+  const i = list.findIndex(v => v.key === st.letzte);
+  an(aktiv, list[i < 0 ? 0 : (i + schritt + list.length) % list.length].key);
+}
+
+async function kopieren(b, text, alt) {
+  try { await navigator.clipboard.writeText(text); } catch { prompt('Kopieren:', text); return; }
+  b.textContent = 'Kopiert';
+  setTimeout(() => { b.textContent = alt; }, 2000);
+}
+const fach = name => { offen = offen === name ? null : name; render(); };
+
+sel.addEventListener('change', () => { aktiv = sel.value; render(); zeigeRahmen(teilVon(aktiv), false); });
 $('input').addEventListener('input', e => { const st = zustand.get(aktiv); an(aktiv, st.v, +e.target.value); });
-$('.t').addEventListener('click', () => { const p = $('.p'); p.classList.toggle('min'); $('.t').textContent = p.classList.contains('min') ? '+' : '–'; });
+$('.v').addEventListener('click', () => blaettern(-1));
+$('.w').addEventListener('click', () => blaettern(1));
+$('.n').addEventListener('click', () => fach('wahl'));
+$('.c').addEventListener('click', () => fach('code'));
+$('.heute').addEventListener('click', () => an(aktiv, 'original'));
+$('.neu').addEventListener('click', () => an(aktiv, zustand.get(aktiv).letzte));
 $('.x').addEventListener('click', () => destroy());
 $('.alle').addEventListener('click', () => { fokus = false; render(); });
-$('.cp').addEventListener('click', async e => {
-  const t = teilVon(aktiv), v = finde(t, zustand.get(aktiv).v), b = e.currentTarget;
-  try { await navigator.clipboard.writeText(testlink(t, v)); b.textContent = 'Kopiert'; }
-  catch { prompt('Link kopieren:', testlink(t, v)); }
-  setTimeout(() => { b.textContent = 'Link für DX kopieren'; }, 2000);
-});
+$('.ck').addEventListener('click', e => kopieren(e.currentTarget, $('pre').textContent, 'Code kopieren'));
+$('.cp').addEventListener('click', e => { const t = teilVon(aktiv); kopieren(e.currentTarget, testlink(t, finde(t, zustand.get(aktiv).letzte)), 'Link für DX'); });
 
 const onKey = e => {
+  if (e.key === 'Escape' && offen) { const k = $(offen === 'wahl' ? '.n' : '.c'); offen = null; render(); k.focus(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
   if (!/^[1-9]$/.test(e.key)) return;
-  const x = varianten(teilVon(aktiv))[+e.key - 1];
+  const x = liste(teilVon(aktiv))[+e.key - 1];
   if (x) an(aktiv, x.key);
 };
 addEventListener('keydown', onKey);
 
 function destroy() {
+  rahmenWeg();
   hier.forEach(aus);
   const rest = location.hash.replace(/#?labor=[^&]*(&s=[\d.]+)?&?/, '').replace(/^#/, '');
   history.replaceState(null, '', location.pathname + location.search + (rest ? '#' + rest : ''));
@@ -535,7 +645,7 @@ function destroy() {
 
 window[ID] = { destroy, an, stand: META.stand, teile: hier.map(t => t.key) };
 
-if (link) an(link.teil, link.variante, link.s);
+if (link) { an(link.teil, link.variante, link.s); zeigeRahmen(teilVon(link.teil), true); }
 else render();
 
 })();

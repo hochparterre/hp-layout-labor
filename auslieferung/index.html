@@ -23,14 +23,13 @@ button{cursor:pointer}button:hover{background:var(--soft)}
 input{flex:1;min-width:220px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 textarea{width:100%;font:12px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--mute);background:var(--soft);color:var(--ink);resize:vertical}
-.teil p{margin:0 0 12px;color:var(--mute);max-width:70ch}
-.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
-.galerie a{display:block;color:inherit;text-decoration:none;border:2px solid var(--line);background:var(--bg)}
-.galerie a:hover{box-shadow:6px 6px 0 var(--line)}
-.galerie .bild{aspect-ratio:1440/1300;background:var(--soft);overflow:hidden}
-.galerie img{width:100%;display:block}
-.galerie .txt{padding:10px 12px}
-.galerie b{display:block}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:24px}
+.kachel{display:flex;flex-direction:column;border:2px solid var(--line);background:var(--bg)}
+.kachel .bild{aspect-ratio:3/2;background:#e9e9e9;border-bottom:2px solid var(--line)}
+.kachel img{width:100%;display:block}
+.kachel .txt{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:12px 14px 14px}
+.kachel p{margin:2px 0 14px}.kachel p a{color:inherit}
+.go{margin-top:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 .st{font-size:13px;color:var(--mute)}
 ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
 .note{border-left:4px solid var(--acc);padding:4px 0 4px 16px;max-width:70ch}
@@ -53,16 +52,17 @@ ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
   <ol>
     <li>Lesezeichenleiste einblenden (<code>Ctrl/Cmd + Shift + B</code>) und den roten Knopf hineinziehen. Klappt das nicht: Code kopieren, neues Lesezeichen anlegen, Code als Adresse einfügen.</li>
     <li>Auf <a href="https://www.hochparterre.ch">hochparterre.ch</a> das Lesezeichen anklicken. Beim ersten Mal je Tab fragt es nach dem Passwort. Kommt man über einen Link aus DX oder Jira, braucht es kein Passwort.</li>
-    <li>Umschalten per Klick oder mit den Tasten 1–9. «Link für DX kopieren» gibt den Link der gezeigten Variante, mit Schlüssel.</li>
+    <li>In der Leiste unten mit ‹ › durch die Varianten blättern und mit «Heute» vergleichen. «Link für DX» kopiert den Link der gezeigten Variante, mit Schlüssel; «Code» zeigt ihren Code.</li>
   </ol>
 </section>
 
-<h2>Teile und Varianten</h2>
+<h2>Änderungen</h2>
+<p class="small">Eine Kachel pro Änderung. Die Varianten wählt man live auf der Seite.</p>
 <div id="uebersicht"></div>
 
 <h3>Worauf beim Prüfen achten</h3>
 <ol>
-<li>Wirkt die Variante nach Hochparterre? Mit den Zifferntasten gegen das Original vergleichen.</li>
+<li>Wirkt die Variante nach Hochparterre? Mit «Heute» in der Leiste vergleichen.</li>
 <li>Findet man die neuesten Artikel noch schnell?</li>
 <li>Stimmen die Anzeigen in Grösse und Position?</li>
 <li>Fenster schmaler ziehen: Wie wirkt es auf Tablet und Handy?</li>
@@ -101,7 +101,7 @@ ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
       const k = await LABOR.ausPasswort(input.value);
       zeige(k);
     });
-    setze(box, el('p', {}, 'Mit dem Passwort öffnen, um alle Teile und Varianten mit Vorschaubild zu sehen.'),
+    setze(box, el('p', {}, 'Mit dem Passwort öffnen, um alle Änderungen zu sehen.'),
       meldung ? el('p', { class: 'fehler' }, meldung) : null, form);
     input.focus();
   }
@@ -113,15 +113,18 @@ ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
     catch (e) { LABOR.gemerkt.weg(); return anmelden(e.schluessel ? 'Das Passwort stimmt nicht.' : 'Die Übersicht konnte nicht geladen werden.'); }
     LABOR.gemerkt.setzen(k);
     document.getElementById('stand').textContent = `Fassung ${a.fassung} · Stand ${index.stand}`;
-    setze(box, ...index.teile.map(t => el('section', { class: 'teil' },
-      el('h3', {}, t.titel),
-      el('p', {}, t.beschreibung),
-      el('div', { class: 'galerie' }, ...t.varianten.filter(v => v.status !== 'verworfen').map(v => {
-        const bildBox = el('div', { class: 'bild' });
-        LABOR.bild(a.fassung, `${t.key}__${v.key}__1440`, k).then(url => bildBox.append(el('img', { src: url, alt: `${v.titel}, Vorschau Desktop`, loading: 'lazy' }))).catch(() => {});
-        return el('a', { href: `t/#${t.key}/${v.key}&v=${a.fassung}&k=${k}` }, bildBox,
-          el('div', { class: 'txt' }, el('b', {}, v.titel), el('span', { class: 'st' }, STATUS[v.status] || v.status)));
-      })))));
+    setze(box, el('div', { class: 'galerie' }, ...index.teile.map(t => {
+      const vs = t.varianten.filter(v => v.status !== 'verworfen');
+      const zeigt = vs.find(v => v.key === t.kachel) || vs[0];
+      if (!zeigt) return null;
+      const bildBox = el('div', { class: 'bild' });
+      LABOR.kachel(a.fassung, t.key, zeigt.key, k).then(url => bildBox.append(el('img', { src: url, alt: '' }))).catch(() => {});
+      return el('section', { class: 'kachel' }, bildBox,
+        el('div', { class: 'txt' }, el('b', {}, t.titel),
+          el('p', { class: 'st' }, vs.length === 1 ? '1 Variante: ' : `${vs.length} Varianten: `,
+            ...vs.flatMap((v, i) => [i ? ', ' : null, el('a', { href: `t/#${t.key}/${v.key}&v=${a.fassung}&k=${k}`, title: 'Beschreibung und Code' }, v.titel)]).filter(Boolean)),
+          el('a', { class: 'go', href: `${t.seite}#labor=${t.key}/${zeigt.key}&v=${a.fassung}&k=${k}`, target: '_blank', rel: 'noopener noreferrer' }, 'Live testen')));
+    }).filter(Boolean)), el('p', { class: 'small' }, '«Live testen» öffnet die Seite in einem neuen Tab. Dort das Lesezeichen anklicken.'));
   }
 
   const ausLink = (location.hash.match(/[#&]k=([\w-]{43})/) || [])[1];

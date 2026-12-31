@@ -34,6 +34,9 @@ const LABOR = (() => {
   const bildname = async (k, name) => hex(await crypto.subtle.digest('SHA-256', enc.encode(k + '|' + name))).slice(0, 24);
   const bild = async (fassung, name, k) => URL.createObjectURL(new Blob([await datei(fassung, `bilder/${await bildname(k, name)}.enc`, k)], { type: 'image/jpeg' }));
 
+  // Kachel einer Variante; Fassungen vor dem 22.12.2026 haben nur Bildschirmfotos
+  const kachel = (fassung, teil, variante, k) => bild(fassung, `${teil}__${variante}__kachel`, k).catch(e => { if (e.fehlt) return bild(fassung, `${teil}__${variante}__1440`, k); throw e; });
+
   // Schlüssel für diese Sitzung merken (nur auf dieser Website, bis der Tab geschlossen wird)
   const gemerkt = {
     holen() { try { return sessionStorage.getItem('hp-labor-k'); } catch { return null; } },
@@ -72,5 +75,5 @@ const LABOR = (() => {
   const STATUS = { entwurf: 'Entwurf', diskussion: 'zur Diskussion', bestellt: 'bestellt', umgesetzt: 'umgesetzt', verworfen: 'verworfen' };
   const datum = s => (s || '').split('-').reverse().join('.');
 
-  return { BASIS, holeAktuell, ausPasswort, index, bild, gemerkt, gueltig, LADER, el, STATUS, datum };
+  return { BASIS, holeAktuell, ausPasswort, index, kachel, gemerkt, gueltig, LADER, el, STATUS, datum };
 })();

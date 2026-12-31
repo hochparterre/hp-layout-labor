@@ -22,17 +22,12 @@ p.lead{font-size:18px;max-width:62ch;margin:0 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 a.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;border:2px solid var(--acc)}
 button,input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-button{cursor:pointer}button:hover,button[aria-pressed=true]{background:var(--soft)}
-button[aria-pressed=true]{font-weight:700}
+button{cursor:pointer}button:hover{background:var(--soft)}
 input{flex:1;min-width:220px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 ol{padding-left:1.3em;margin:14px 0 0}li{margin:4px 0}
-.vergleich{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
-.vergleich.schmal{grid-template-columns:repeat(2,minmax(0,300px))}
-.vergleich figure{margin:0;border:2px solid var(--line)}
-.vergleich figcaption{font-size:13px;font-weight:600;padding:6px 10px;border-bottom:2px solid var(--line)}
-.vergleich img{width:100%;display:block}
-.vergleich .leer{padding:40px 10px;color:var(--mute);font-size:14px}
+.bild{width:300px;max-width:100%;max-height:260px;overflow:hidden;border:2px solid var(--line);margin:0 0 24px}
+.bild img{width:100%;display:block}
 pre{overflow-x:auto;background:var(--soft);padding:12px;font-size:13px;line-height:1.45;margin:8px 0 0;max-height:480px}
 code{overflow-wrap:anywhere}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600}
@@ -42,7 +37,7 @@ td:first-child{width:12em;font-weight:600}
 tr.aktiv td{background:var(--soft)}
 .small{color:var(--mute);font-size:14px}
 .fehler{color:var(--acc);font-weight:600}
-@media(max-width:600px){.vergleich,.vergleich.schmal{grid-template-columns:1fr}td{display:block;padding:4px 0;border:0}tr{display:block;border-top:1px solid var(--line);padding:8px 0}}
+@media(max-width:600px){td{display:block;padding:4px 0;border:0}tr{display:block;border-top:1px solid var(--line);padding:8px 0}}
 </style>
 </head>
 <body>
@@ -116,23 +111,8 @@ tr.aktiv td{background:var(--soft)}
     const live = `${teil.seite}#labor=${teil.key}/${v.key}&v=${fassung}&k=${k}`;
     const basis = v.basis && teil.varianten.find(x => x.key === v.basis);
 
-    // Vorschaubilder: Original und Variante, Desktop oder Handy
-    const bilder = el('div', { class: 'vergleich' });
-    const breiteKnoepfe = [1440, 390].map(w => {
-      const b = el('button', { type: 'button', 'aria-pressed': String(w === 1440) }, w === 1440 ? 'Desktop' : 'Handy');
-      b.addEventListener('click', () => { breiteKnoepfe.forEach(x => x.setAttribute('aria-pressed', String(x === b))); zeigeBilder(w); });
-      return b;
-    });
-    async function zeigeBilder(w) {
-      bilder.className = 'vergleich' + (w < 600 ? ' schmal' : '');
-      const fig = async (key, titel) => {
-        const f = el('figure', {}, el('figcaption', {}, titel));
-        try { f.append(el('img', { src: await LABOR.bild(fassung, `${teil.key}__${key}__${w}`, k), alt: `${titel}, ${w} px breit` })); }
-        catch { f.append(el('div', { class: 'leer' }, 'Kein Vorschaubild für diese Fassung.')); }
-        return f;
-      };
-      bilder.replaceChildren(await fig('original', 'Heute'), await fig(v.key, v.titel));
-    }
+    const bildBox = el('div', { class: 'bild' });
+    LABOR.kachel(fassung, teil.key, v.key, k).then(url => bildBox.append(el('img', { src: url, alt: '' }))).catch(() => bildBox.remove());
 
     // Codestücke für die Umsetzung
     const c = v.code || {};
@@ -162,14 +142,14 @@ tr.aktiv td{background:var(--soft)}
         v.notiz ? el('span', {}, ' · ' + v.notiz) : null),
       fassung !== a.fassung ? el('p', { class: 'hinweis' }, `Dieser Link zeigt die Fassung ${fassung}, wie sie besprochen wurde. Die aktuelle Fassung ist ${a.fassung}: `,
         el('a', { href: `../#k=${k}` }, 'aktuelle Übersicht')) : null,
+      bildBox,
       el('section', { class: 'card' },
-        el('div', { class: 'row' }, el('a', { class: 'go', href: live, target: '_blank', rel: 'noopener noreferrer' }, 'Auf hochparterre.ch testen'),
+        el('div', { class: 'row' }, el('a', { class: 'go', href: live, target: '_blank', rel: 'noopener noreferrer' }, 'Live testen'),
           kopierKnopf(() => location.href, 'Link kopieren')),
         el('ol', {},
-          el('li', {}, '«Auf hochparterre.ch testen» öffnet die Seite in einem neuen Tab.'),
-          el('li', {}, 'Dort das Lesezeichen «Layout-Labor» anklicken: Es öffnet genau diese Variante, ohne Passwort. Mit den Tasten 1–9 zum Original und zurück.'),
+          el('li', {}, '«Live testen» öffnet hochparterre.ch in einem neuen Tab.'),
+          el('li', {}, 'Dort das Lesezeichen «Layout-Labor» anklicken: Es öffnet genau diese Variante, ohne Passwort. In der Leiste unten mit «Heute» vergleichen und mit ‹ › weitere Varianten ansehen.'),
           el('li', {}, 'Noch kein Lesezeichen? ', el('a', { href: `../#k=${k}` }, 'Hier einrichten'), ' (einmalig).'))),
-      el('section', {}, el('h2', {}, 'Vorschau'), el('div', { class: 'row' }, ...breiteKnoepfe), bilder),
       codeBox,
       el('h2', {}, `Alle Varianten von «${teil.titel}»`),
       el('table', {}, el('tbody', {}, ...teil.varianten.filter(x => x.status !== 'verworfen' || x.key === v.key).map(x =>
@@ -177,7 +157,6 @@ tr.aktiv td{background:var(--soft)}
           el('td', {}, el('a', { href: `#${teil.key}/${x.key}&v=${fassung}&k=${k}` }, x.titel)),
           el('td', {}, el('span', { class: 'small' }, (STATUS[x.status] || x.status) + ' · '), x.beschreibung))))),
       el('p', { class: 'small' }, `Stand der Fassung: ${index.stand}`));
-    zeigeBilder(1440);
     scrollTo(0, 0);
   }
 

@@ -83,12 +83,23 @@ async function laden(page, url) {
           if (!(await page.evaluate(() => location.hash)).includes(`labor=${teil.key}/${v.key}`)) probleme.push(`${wo}: Adresse nicht nachgeführt`);
         }
       }
+      // Ohne Direktlink: der erste Klick auf › zeigt die erste Variante
+      await page.evaluate(() => window['hp-labor'].destroy());
+      await page.evaluate(LABOR);
+      const start = await page.evaluate(tk => {
+        const r = document.getElementById('hp-labor').shadowRoot, s = r.querySelector('select');
+        s.value = tk; s.dispatchEvent(new Event('change'));
+        r.querySelector('.w').click();
+        return r.querySelector('.m button[aria-pressed=true] span').textContent;
+      }, teil.key);
+      const soll1 = teil.varianten.find(x => x.status !== 'verworfen');
+      if (soll1 && start !== soll1.titel) probleme.push(`${teil.key} @${breite}: erster Klick auf › zeigt «${start}» statt «${soll1.titel}»`);
       // Schliessen: alles wie vorher
       await page.evaluate(() => window['hp-labor'].destroy());
       await page.waitForTimeout(400);
       const nachher = zielSel ? await page.evaluate(messen, zielSel) : null;
       if (vorher && JSON.stringify(vorher) !== JSON.stringify(nachher)) probleme.push(`${teil.key} @${breite}: nach dem Schliessen nicht wie vorher (${JSON.stringify(vorher)} → ${JSON.stringify(nachher)})`);
-      if (await page.evaluate(() => !!document.getElementById('hp-labor') || /labor=/.test(location.hash))) probleme.push(`${teil.key} @${breite}: Bedienfeld oder Adresse bleibt nach dem Schliessen`);
+      if (await page.evaluate(() => !!document.getElementById('hp-labor') || /labor=/.test(location.hash))) probleme.push(`${teil.key} @${breite}: Leiste oder Adresse bleibt nach dem Schliessen`);
 
       // Direktlink: öffnet genau die Variante
       const erste = teil.varianten.find(x => x.status !== 'verworfen');
@@ -101,7 +112,24 @@ async function laden(page, url) {
           return r.querySelector('.m button[aria-pressed=true] span').textContent;
         });
         if (aktiv !== erste.titel) probleme.push(`${teil.key} @${breite}: Direktlink öffnet «${aktiv}» statt «${erste.titel}»`);
+        // Leiste: «Heute» und zurück, blättern, Code, Rahmen beim Direktlink
+        const leiste = await page.evaluate(([teilKey]) => {
+          const r = document.getElementById('hp-labor').shadowRoot, q = x => r.querySelector(x);
+          const css = () => document.querySelector(`style[data-labor^="${teilKey}/"]`), an = () => q('.m button[aria-pressed=true] span').textContent;
+          const out = { rahmen: !!document.getElementById('hp-labor-rahmen'), start: an() };
+          q('.heute').click(); out.heute = an(); out.cssWeg = !css();
+          q('.neu').click(); out.zurueck = an();
+          q('.w').click(); out.weiter = an(); q('.v').click(); out.retour = an();
+          q('.c').click(); out.code = !q('.code').hidden && q('pre').textContent.includes(out.start);
+          q('.c').click();
+          const l = q('.l').getBoundingClientRect(); out.passt = l.left >= 0 && l.right <= innerWidth && l.bottom <= innerHeight;
+          return out;
+        }, [teil.key]);
+        const sichtbar = teil.varianten.filter(x => x.status !== 'verworfen');
+        const soll = { rahmen: true, start: erste.titel, heute: 'Heute', cssWeg: true, zurueck: erste.titel, weiter: (sichtbar[1] || erste).titel, retour: erste.titel, code: true, passt: true };
+        for (const [f, w] of Object.entries(soll)) if (leiste[f] !== w) probleme.push(`${teil.key} @${breite}: Leiste, ${f}: «${leiste[f]}» statt «${w}»`);
         await page.evaluate(() => window['hp-labor'].destroy());
+        if (await page.evaluate(() => !!document.getElementById('hp-labor-rahmen'))) probleme.push(`${teil.key} @${breite}: Rahmen bleibt nach dem Schliessen`);
       }
       if (laborFehler.length) probleme.push(`${teil.key} @${breite}: ${laborFehler.join('; ')}`);
       console.log(`${teil.key} @${breite}: ${teil.varianten.length} Varianten geprüft`);
